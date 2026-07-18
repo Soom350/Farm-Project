@@ -149,7 +149,12 @@ function blog_posts_all(bool $includeAllStatuses = false): array
         return blog_posts_seed();
     }
 
-    return blog_posts_from_db($includeAllStatuses);
+    try {
+        return blog_posts_from_db($includeAllStatuses);
+    } catch (Throwable $e) {
+        error_log('blog_posts_all fallback to seed: ' . $e->getMessage());
+        return blog_posts_seed();
+    }
 }
 
 /** @return list<array<string, mixed>> */
@@ -173,11 +178,15 @@ function blog_post_by_slug(string $slug): ?array
 
     if (!app_frontend_only()) {
         require_once __DIR__ . '/lib_db.php';
-        $stmt = db()->prepare("SELECT * FROM blog_posts WHERE slug = :slug AND status = 'published' LIMIT 1");
-        $stmt->execute([':slug' => $slug]);
-        $row = $stmt->fetch();
-        if (is_array($row)) {
-            return blog_row_to_post($row);
+        try {
+            $stmt = db()->prepare("SELECT * FROM blog_posts WHERE slug = :slug AND status = 'published' LIMIT 1");
+            $stmt->execute([':slug' => $slug]);
+            $row = $stmt->fetch();
+            if (is_array($row)) {
+                return blog_row_to_post($row);
+            }
+        } catch (Throwable $e) {
+            error_log('blog_post_by_slug fallback to seed: ' . $e->getMessage());
         }
     }
 
@@ -195,11 +204,15 @@ function blog_post_by_id(string $postId): ?array
 
     if (!app_frontend_only()) {
         require_once __DIR__ . '/lib_db.php';
-        $stmt = db()->prepare('SELECT * FROM blog_posts WHERE post_id = :id LIMIT 1');
-        $stmt->execute([':id' => $postId]);
-        $row = $stmt->fetch();
-        if (is_array($row)) {
-            return blog_row_to_post($row);
+        try {
+            $stmt = db()->prepare('SELECT * FROM blog_posts WHERE post_id = :id LIMIT 1');
+            $stmt->execute([':id' => $postId]);
+            $row = $stmt->fetch();
+            if (is_array($row)) {
+                return blog_row_to_post($row);
+            }
+        } catch (Throwable $e) {
+            error_log('blog_post_by_id fallback to seed: ' . $e->getMessage());
         }
     }
 
@@ -213,9 +226,9 @@ function blog_post_by_id(string $postId): ?array
 function blog_status_options(): array
 {
     return [
-        'draft' => 'Brouillon',
-        'published' => 'Publie',
-        'archived' => 'Archive',
+        'draft' => t('blog.status.draft'),
+        'published' => t('blog.status.published'),
+        'archived' => t('blog.status.archived'),
     ];
 }
 

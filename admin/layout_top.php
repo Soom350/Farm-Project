@@ -14,7 +14,7 @@ $adminScript = basename((string)($_SERVER['SCRIPT_NAME'] ?? 'index.php'), '.php'
 $layoutPageSlug = 'admin-' . strtolower((string)preg_replace('/[^a-z0-9-]+/i', '-', $adminScript));
 ?>
 <!DOCTYPE html>
-<html lang="fr" data-page="<?= h($layoutPageSlug) ?>">
+<html lang="<?= h(app_html_lang()) ?>" data-page="<?= h($layoutPageSlug) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -32,10 +32,10 @@ $layoutPageSlug = 'admin-' . strtolower((string)preg_replace('/[^a-z0-9-]+/i', '
     <title><?= h($pageTitle) ?></title>
 </head>
 <body id="page-<?= h($layoutPageSlug) ?>" class="page page--admin page--<?= h($layoutPageSlug) ?>">
-<a class="skip-link" href="#admin-main">Aller au contenu admin</a>
+<a class="skip-link" href="#admin-main"><?= h(t('admin.skip')) ?></a>
 
 <div class="admin-shell">
-    <aside class="admin-sidebar" aria-label="Navigation administration">
+    <aside class="admin-sidebar" aria-label="<?= h(t('admin.sidebar')) ?>">
         <div class="admin-sidebar__brand">
             <a class="admin-sidebar__brand-link" href="<?= h(admin_url('index.php')) ?>">
                 <img src="<?= h(app_url('assets/logo/logo-icon.svg')) ?>" alt="" width="32" height="32" aria-hidden="true">
@@ -61,14 +61,19 @@ $layoutPageSlug = 'admin-' . strtolower((string)preg_replace('/[^a-z0-9-]+/i', '
                 <p class="admin-sidebar__user"><?= h((string)($admin['full_name'] ?? 'Admin')) ?></p>
                 <p class="admin-sidebar__email"><?= h((string)($admin['email'] ?? '')) ?></p>
             <?php endif; ?>
-            <a class="btn btn--secondary btn--sm" href="<?= h(app_url('index.php')) ?>">Retour au site</a>
+            <a class="btn btn--secondary btn--sm" href="<?= h(app_url('index.php')) ?>"><?= h(t('admin.back_to_site')) ?></a>
         </div>
     </aside>
 
     <div class="admin-main">
         <header class="admin-topbar">
-            <p class="admin-topbar__eyebrow">Administration</p>
-            <h1 class="admin-topbar__title"><?= h((string)($adminPageTitle ?? 'Tableau de bord')) ?></h1>
+            <div class="admin-topbar__row">
+                <div>
+                    <p class="admin-topbar__eyebrow"><?= h(t('admin.eyebrow')) ?></p>
+                    <h1 class="admin-topbar__title"><?= h((string)($adminPageTitle ?? t('admin.dashboard.title'))) ?></h1>
+                </div>
+                <?php require dirname(__DIR__) . '/partials/lang-switcher.php'; ?>
+            </div>
         </header>
 
         <main id="admin-main" class="admin-content" tabindex="-1">

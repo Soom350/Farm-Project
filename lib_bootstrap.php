@@ -18,6 +18,8 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
+require_once __DIR__ . '/lib_config.php';
+
 // Defaults
 $_SESSION['currency'] = $_SESSION['currency'] ?? 'USD';
 $_SESSION['locale'] = $_SESSION['locale'] ?? 'en-US';
@@ -28,7 +30,7 @@ $_SESSION['locale'] = $_SESSION['locale'] ?? 'en-US';
  * - false => reactivate the back afterwards.
  */
 if (!defined('APP_FRONTEND_ONLY')) {
-    define('APP_FRONTEND_ONLY', true);
+    define('APP_FRONTEND_ONLY', app_env('APP_FRONTEND_ONLY', 'true') === 'true');
 }
 
 function app_frontend_only(): bool
@@ -196,7 +198,8 @@ function safe_next_url(string $fallback = 'index.php'): string
     return $next;
 }
 
-require_once __DIR__ . '/lib_config.php';
+require_once __DIR__ . '/lib_i18n.php';
+app_lang();
 require_once __DIR__ . '/lib_plugins.php';
 plugin_load_all();
 

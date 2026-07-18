@@ -3,7 +3,7 @@
 </div>
 
 <?php
-require __DIR__ . '/partials/media-field.php';
+require_once __DIR__ . '/partials/media-field.php';
 admin_render_media_picker_modal();
 ?>
 <script>

@@ -92,10 +92,6 @@ function media_list_images(): array
 
 function media_upload(array $file): array
 {
-    if (app_frontend_only()) {
-        return ['ok' => false, 'errors' => ['Mode design: upload desactive.']];
-    }
-
     if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
         return ['ok' => false, 'errors' => ['Upload echoue.']];
     }

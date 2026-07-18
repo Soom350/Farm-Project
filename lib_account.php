@@ -35,7 +35,6 @@ function account_update_profile(int $userId, array $input): array
             company_name = :company,
             updated_at = :now
         WHERE id = :id
-        LIMIT 1
     ");
     $stmt->execute([
         ':full_name' => $fullName,
@@ -73,7 +72,7 @@ function account_change_password(int $userId, string $currentPassword, string $n
         return ['ok' => false, 'errors' => ['current_password' => 'Mot de passe actuel incorrect.']];
     }
 
-    $stmt = db()->prepare('UPDATE users SET password_hash = :ph, updated_at = :now WHERE id = :id LIMIT 1');
+    $stmt = db()->prepare('UPDATE users SET password_hash = :ph, updated_at = :now WHERE id = :id');
     $stmt->execute([
         ':ph' => password_hash($newPassword, PASSWORD_DEFAULT),
         ':now' => gmdate('c'),
@@ -127,7 +126,6 @@ function account_update_default_addresses(int $userId, array $shipping, array $b
             default_billing_postal_code = :bpc,
             updated_at = :now
         WHERE id = :id
-        LIMIT 1
     ");
     $stmt->execute([
         ':sc' => $ship['country'],

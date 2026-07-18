@@ -10,8 +10,8 @@ function debounce(fn, ms) {
 // Navigation: active link highlight (scrollspy) + sticky header state
 document.addEventListener('DOMContentLoaded', () => {
     const header = document.querySelector('header');
-    const nav = document.querySelector('.header-right-content');
-    if (!nav) return;
+    const nav = document.querySelector('.site-header__nav') || document.querySelector('.header-right-content');
+    if (!header || !nav) return;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -45,6 +45,37 @@ document.addEventListener('DOMContentLoaded', () => {
         const active = idToLink.get(id);
         if (active) active.classList.add('is-active');
     }
+
+    // Mobile nav toggle (toutes pages)
+    const navToggle = header.querySelector('.nav-toggle');
+    const navList = header.querySelector('#site-nav');
+
+    function closeNav() {
+        header.classList.remove('is-nav-open');
+        navToggle?.setAttribute('aria-expanded', 'false');
+    }
+
+    navToggle?.addEventListener('click', () => {
+        const isOpen = header.classList.toggle('is-nav-open');
+        navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        if (isOpen) {
+            const firstLink = navList?.querySelector('a, button');
+            firstLink?.focus();
+        }
+    });
+
+    navList?.addEventListener('click', (e) => {
+        const t = e.target;
+        if (!(t instanceof Element)) return;
+        if (t.closest('[data-cart-open]')) return;
+        if (t.closest('.lang-switch')) return;
+        if (t.closest('a, button')) closeNav();
+    });
+
+    window.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        closeNav();
+    });
 
     if (!sections.length) return;
 
@@ -83,41 +114,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     window.addEventListener('scroll', onScrollSpy, { passive: true });
-    // Initial state
     updateActiveFromScroll();
-
-    // Mobile nav toggle
-    const navToggle = nav.querySelector('.nav-toggle');
-    const navList = nav.querySelector('#site-nav');
-
-    function closeNav() {
-        if (!header) return;
-        header.classList.remove('is-nav-open');
-        navToggle?.setAttribute('aria-expanded', 'false');
-    }
-
-    navToggle?.addEventListener('click', () => {
-        if (!header) return;
-        const isOpen = header.classList.toggle('is-nav-open');
-        navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-        if (isOpen) {
-            // Focus first link for keyboard users
-            const firstLink = navList?.querySelector('a, button');
-            firstLink?.focus();
-        }
-    });
-
-    navList?.addEventListener('click', (e) => {
-        const t = e.target;
-        if (!(t instanceof Element)) return;
-        if (t.closest('[data-cart-open]')) return;
-        if (t.closest('a[href^="#"]') || t.closest('button')) closeNav();
-    });
-
-    window.addEventListener('keydown', (e) => {
-        if (e.key !== 'Escape') return;
-        closeNav();
-    });
 });
 
 // Accessible signup dialog: open/close + focus trap + ESC
@@ -693,6 +690,7 @@ document.addEventListener('DOMContentLoaded', () => {
       lastFocused = document.activeElement;
       cartDrawer.hidden = false;
       cartDrawer.classList.add('is-open');
+      cartOpenBtn?.classList.add('is-active');
       renderCart();
       releaseTrap?.();
       releaseTrap = trapFocus(cartDrawer, closeCart);
@@ -703,6 +701,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!cartDrawer) return;
       cartDrawer.classList.remove('is-open');
       cartDrawer.hidden = true;
+      cartOpenBtn?.classList.remove('is-active');
       releaseTrap?.();
       releaseTrap = null;
       if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();

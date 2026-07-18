@@ -47,6 +47,5 @@ require __DIR__ . '/layout_top.php';
 </div>
 
 <div class="wix-side-badge wix-side-badge--join" aria-hidden="true">JOIN US</div>
-<button class="wix-chat-fab" type="button" aria-label="Ouvrir le chat">💬</button>
 
 <?php require __DIR__ . '/layout_bottom.php'; ?>

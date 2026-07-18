@@ -14,10 +14,15 @@ function auth_user(): ?array
     $userId = (int)$userId;
     if ($userId <= 0) return null;
 
-    $stmt = db()->prepare('SELECT * FROM users WHERE id = :id LIMIT 1');
-    $stmt->execute([':id' => $userId]);
-    $u = $stmt->fetch();
-    return is_array($u) ? $u : null;
+    try {
+        $stmt = db()->prepare('SELECT * FROM users WHERE id = :id LIMIT 1');
+        $stmt->execute([':id' => $userId]);
+        $u = $stmt->fetch();
+        return is_array($u) ? $u : null;
+    } catch (Throwable $e) {
+        error_log('auth_user fallback to guest: ' . $e->getMessage());
+        return null;
+    }
 }
 
 function auth_is_logged_in(): bool
@@ -164,7 +169,7 @@ function auth_create_user(array $data): array
         ':updated' => $now,
     ]);
 
-    $userId = (int)$pdo->lastInsertId();
+    $userId = db_last_insert_id($pdo);
     auth_send_verification_email($userId);
 
     return ['ok' => true, 'user_id' => $userId];

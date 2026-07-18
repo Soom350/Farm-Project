@@ -259,7 +259,7 @@ if (is_post()) {
                 ':last4' => ($pm === 'card' && !$useStripe) ? (string)$values['card_last4'] : null,
                 ':created_at' => (string)$order['created_at'],
             ]);
-            $orderId = (int)$pdo->lastInsertId();
+            $orderId = db_last_insert_id($pdo);
 
             $stmtItem = $pdo->prepare("
                 INSERT INTO order_items(order_id, sku, name, unit, unit_price, qty, line_total)

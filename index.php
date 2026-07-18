@@ -8,7 +8,7 @@ $homeUser = auth_user();
 $homeNext = safe_next_url(current_url_path());
 ?>
 <!DOCTYPE html>
-<html lang="fr" data-page="home">
+<html lang="<?= h(app_html_lang()) ?>" data-page="home">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -37,44 +37,45 @@ $homeNext = safe_next_url(current_url_path());
     <title>Timbuktu Farming | Produits frais et de saison</title>
 </head>
 <body id="top" class="page page--home">
-    <a class="skip-link" href="#main">Aller au contenu</a>
+    <a class="skip-link" href="#main"><?= h(t('nav.skip')) ?></a>
     <header class="site-header" id="site-header" data-page="home">
         <div class="container site-header__inner">
-            <div class="header-left-content header-branding">
-                <a class="brand brand--lockup" href="#top" aria-label="Timbuktu Farming home">
-                    <span class="brand__title">Timbuktu Farming</span>
-                    <span class="brand__subtitle">Deliver Season's Best</span>
-                </a>
-            </div>
-            <nav class="header-right-content site-header__nav" aria-label="Main navigation">
-                <button class="nav-cart" type="button" data-cart-open aria-label="Ouvrir le panier">
-                    <i class="fas fa-shopping-cart" aria-hidden="true"></i>
-                    <span class="nav-cart__label">Panier</span>
-                    <span class="cart-count" data-cart-count aria-hidden="true">0</span>
-                </button>
-                <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Afficher/masquer la navigation">
+            <div class="site-header__toolbar">
+                <div class="header-left-content header-branding">
+                    <a class="brand brand--lockup" href="#top" aria-label="Timbuktu Farming home">
+                        <span class="brand__title">Timbuktu Farming</span>
+                        <span class="brand__subtitle">Deliver Season's Best</span>
+                    </a>
+                </div>
+                <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="<?= h(t('nav.toggle')) ?>">
                     <i class="fas fa-bars" aria-hidden="true"></i>
                 </button>
-                <ul id="site-nav" class="site-nav">
-                    <li class="nav-item nav-item--home"><a class="nav-link is-active" href="#top" aria-current="page">Home</a></li>
-                    <li class="nav-item nav-item--about"><a class="nav-link" href="#about">About</a></li>
-                    <li class="nav-item nav-item--catalog"><a class="nav-link" href="#products">Order Online</a></li>
-                    <li class="nav-item nav-item--join"><a class="nav-link" href="#newsletter">Join CSA</a></li>
-                    <li class="nav-item nav-item--blogs"><a class="nav-link" href="blog.php">Blog</a></li>
-                    <li class="nav-item nav-item--contact"><a class="nav-link" href="#contact-us">Contact Us</a></li>
-                    <li class="nav-item nav-item--account"><a class="nav-link" href="<?= h(app_url('account.php')) ?>"><i class="fas fa-user" aria-hidden="true"></i> My Account</a></li>
-                    <?php if ($homeUser): ?>
-                        <li class="nav-item nav-item--logout">
-                            <form method="post" action="<?= h(app_url('auth/logout.php')) ?>" class="form-inline">
-                                <input type="hidden" name="_csrf" value="<?= h(csrf_token()) ?>">
-                                <button class="nav-link nav-link--button" type="submit">Log Out</button>
-                            </form>
-                        </li>
-                    <?php else: ?>
-                        <li class="nav-item nav-item--login"><a class="nav-link" href="<?= h(url_with_params(app_url('auth/login.php'), ['next' => $homeNext])) ?>">Log In</a></li>
-                        <li class="nav-item nav-item--signup"><a class="nav-link" href="<?= h(url_with_params(app_url('auth/signup.php'), ['next' => $homeNext])) ?>">Sign Up</a></li>
-                    <?php endif; ?>
-                </ul>
+            </div>
+            <nav class="header-right-content site-header__nav" aria-label="<?= h(t('nav.main')) ?>">
+                <div class="site-nav-group">
+                    <ul id="site-nav" class="site-nav">
+                        <li class="nav-item nav-item--home"><a class="nav-link is-active" href="#top" aria-current="page"><i class="fas fa-house nav-link__icon" aria-hidden="true"></i><span class="nav-link__text"><?= h(t('nav.home')) ?></span></a></li>
+                        <li class="nav-item nav-item--about"><a class="nav-link" href="#about"><i class="fas fa-circle-info nav-link__icon" aria-hidden="true"></i><span class="nav-link__text"><?= h(t('nav.about')) ?></span></a></li>
+                        <li class="nav-item nav-item--catalog"><a class="nav-link" href="#products"><i class="fas fa-basket-shopping nav-link__icon" aria-hidden="true"></i><span class="nav-link__text"><?= h(t('nav.order_online')) ?></span></a></li>
+                        <li class="nav-item nav-item--join"><a class="nav-link" href="#newsletter"><i class="fas fa-seedling nav-link__icon" aria-hidden="true"></i><span class="nav-link__text"><?= h(t('nav.join_csa')) ?></span></a></li>
+                        <li class="nav-item nav-item--blogs"><a class="nav-link" href="<?= h(app_url('blog.php')) ?>"><i class="fas fa-newspaper nav-link__icon" aria-hidden="true"></i><span class="nav-link__text"><?= h(t('nav.blog')) ?></span></a></li>
+                        <li class="nav-item nav-item--contact"><a class="nav-link" href="#contact-us"><i class="fas fa-envelope nav-link__icon" aria-hidden="true"></i><span class="nav-link__text"><?= h(t('nav.contact')) ?></span></a></li>
+                        <li class="nav-item nav-item--cart"><button class="nav-link nav-link--button" type="button" data-cart-open aria-label="<?= h(t('nav.cart_open')) ?>"><i class="fas fa-cart-shopping nav-link__icon" aria-hidden="true"></i><span class="nav-link__text"><?= h(t('nav.cart')) ?></span><span class="cart-count" data-cart-count aria-hidden="true">0</span></button></li>
+                        <li class="nav-item nav-item--account"><a class="nav-link" href="<?= h(app_url('account.php')) ?>"><i class="fas fa-user nav-link__icon" aria-hidden="true"></i><span class="nav-link__text"><?= h(t('nav.account')) ?></span></a></li>
+                        <?php if ($homeUser): ?>
+                            <li class="nav-item nav-item--logout">
+                                <form method="post" action="<?= h(app_url('auth/logout.php')) ?>" class="form-inline">
+                                    <input type="hidden" name="_csrf" value="<?= h(csrf_token()) ?>">
+                                    <button class="nav-link nav-link--button" type="submit"><i class="fas fa-right-from-bracket nav-link__icon" aria-hidden="true"></i><span class="nav-link__text"><?= h(t('nav.logout')) ?></span></button>
+                                </form>
+                            </li>
+                        <?php else: ?>
+                            <li class="nav-item nav-item--login"><a class="nav-link" href="<?= h(url_with_params(app_url('auth/login.php'), ['next' => $homeNext])) ?>"><i class="fas fa-right-to-bracket nav-link__icon" aria-hidden="true"></i><span class="nav-link__text"><?= h(t('nav.login')) ?></span></a></li>
+                            <li class="nav-item nav-item--signup"><a class="nav-link" href="<?= h(url_with_params(app_url('auth/signup.php'), ['next' => $homeNext])) ?>"><i class="fas fa-user-plus nav-link__icon" aria-hidden="true"></i><span class="nav-link__text"><?= h(t('nav.signup')) ?></span></a></li>
+                        <?php endif; ?>
+                    </ul>
+                    <?php require __DIR__ . '/partials/lang-switcher.php'; ?>
+                </div>
             </nav>
         </div>
     </header>
@@ -587,7 +588,6 @@ $homeNext = safe_next_url(current_url_path());
     <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
     <?php $footerHomeHref = '#top'; require __DIR__ . '/footer.php'; ?>
     <div class="wix-side-badge" aria-hidden="true">STORE</div>
-    <button class="wix-chat-fab" type="button" aria-label="Open chat">💬</button>
     <script src="script.js" defer></script>
 </body>
 </html>

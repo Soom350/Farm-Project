@@ -18,25 +18,25 @@ if (is_post() && ($_POST['action'] ?? '') === 'preview') {
 $preview = admin_preview_get();
 if (!$preview || ($preview['type'] ?? '') !== 'blog') {
     http_response_code(400);
-    echo 'Aucun apercu article disponible.';
+    echo t('admin.preview.blog_none');
     exit;
 }
 
 $post = admin_preview_blog_from_input((array)($preview['data'] ?? []));
 $videoHtml = blog_video_embed_html((string)($post['video_url'] ?? ''));
+$statusLabel = admin_blog_status_label((string)($post['status'] ?? 'draft'));
 
-$pageTitle = 'Apercu article | Admin';
+$pageTitle = t('admin.preview.blog_title') . ' | Admin';
 require dirname(__DIR__) . '/layout_top.php';
 ?>
 
 <div class="preview-banner" role="status">
-    <strong>Apercu admin</strong> — Statut actuel: <?= h(admin_blog_status_label((string)($post['status'] ?? 'draft'))) ?>.
-    Seuls les articles « Publie » sont visibles sur le blog public.
+    <strong><?= h(t('admin.preview.banner')) ?></strong> — <?= h(t('admin.preview.blog_status', ['status' => $statusLabel])) ?>
 </div>
 
 <section class="services" aria-labelledby="preview-blog-title">
     <header class="services__header">
-        <p class="services__eyebrow">Apercu blog</p>
+        <p class="services__eyebrow"><?= h(t('admin.preview.blog_eyebrow')) ?></p>
         <h1 class="services__title" id="preview-blog-title"><?= h((string)$post['title']) ?></h1>
         <p class="services__lead"><?= h((string)$post['excerpt']) ?></p>
     </header>
@@ -63,7 +63,7 @@ require dirname(__DIR__) . '/layout_top.php';
 </section>
 
 <div class="preview-banner preview-banner--footer">
-    <a class="btn btn--secondary btn--sm" href="javascript:window.close();">Fermer l'apercu</a>
+    <a class="btn btn--secondary btn--sm" href="javascript:window.close();"><?= h(t('admin.preview.close')) ?></a>
 </div>
 
 <?php require dirname(__DIR__) . '/layout_bottom.php'; ?>

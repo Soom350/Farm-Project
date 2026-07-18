@@ -282,7 +282,12 @@ function catalog_products(bool $includeInactive = false): array
         return catalog_products_seed();
     }
 
-    return catalog_products_from_db($includeInactive);
+    try {
+        return catalog_products_from_db($includeInactive);
+    } catch (Throwable $e) {
+        error_log('catalog_products fallback to seed: ' . $e->getMessage());
+        return catalog_products_seed();
+    }
 }
 
 function catalog_product_by_sku(string $sku): ?array
@@ -292,11 +297,15 @@ function catalog_product_by_sku(string $sku): ?array
 
     if (!app_frontend_only()) {
         require_once __DIR__ . '/lib_db.php';
-        $stmt = db()->prepare('SELECT * FROM products WHERE sku = :sku LIMIT 1');
-        $stmt->execute([':sku' => $sku]);
-        $row = $stmt->fetch();
-        if (is_array($row)) {
-            return catalog_row_to_product($row);
+        try {
+            $stmt = db()->prepare('SELECT * FROM products WHERE sku = :sku LIMIT 1');
+            $stmt->execute([':sku' => $sku]);
+            $row = $stmt->fetch();
+            if (is_array($row)) {
+                return catalog_row_to_product($row);
+            }
+        } catch (Throwable $e) {
+            error_log('catalog_product_by_sku fallback to seed: ' . $e->getMessage());
         }
     }
 
@@ -313,11 +322,15 @@ function catalog_product_by_id(string $id): ?array
 
     if (!app_frontend_only()) {
         require_once __DIR__ . '/lib_db.php';
-        $stmt = db()->prepare('SELECT * FROM products WHERE product_id = :id LIMIT 1');
-        $stmt->execute([':id' => $id]);
-        $row = $stmt->fetch();
-        if (is_array($row)) {
-            return catalog_row_to_product($row);
+        try {
+            $stmt = db()->prepare('SELECT * FROM products WHERE product_id = :id LIMIT 1');
+            $stmt->execute([':id' => $id]);
+            $row = $stmt->fetch();
+            if (is_array($row)) {
+                return catalog_row_to_product($row);
+            }
+        } catch (Throwable $e) {
+            error_log('catalog_product_by_id fallback to seed: ' . $e->getMessage());
         }
     }
 
@@ -330,19 +343,19 @@ function catalog_product_by_id(string $id): ?array
 function catalog_availability_options(): array
 {
     return [
-        'in_stock' => 'En stock',
-        'out_of_stock' => 'Rupture',
-        'backorder' => 'Reapprovisionnement',
-        'preorder' => 'Precommande',
-        'discontinued' => 'Arrete',
+        'in_stock' => t('catalog.avail.in_stock'),
+        'out_of_stock' => t('catalog.avail.out_of_stock'),
+        'backorder' => t('catalog.avail.backorder'),
+        'preorder' => t('catalog.avail.preorder'),
+        'discontinued' => t('catalog.avail.discontinued'),
     ];
 }
 
 function catalog_product_status_options(): array
 {
     return [
-        'active' => 'Actif (visible)',
-        'inactive' => 'Inactif (masque)',
+        'active' => t('catalog.status.active'),
+        'inactive' => t('catalog.status.inactive'),
     ];
 }
 

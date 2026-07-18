@@ -42,7 +42,7 @@ function admin_require_access(string $next): void
 
     if (!auth_is_admin()) {
         http_response_code(403);
-        echo 'Acces admin refuse.';
+        echo t('admin.access_denied');
         exit;
     }
 }
@@ -55,23 +55,23 @@ function admin_url(string $path = 'index.php'): string
 function admin_nav_items(): array
 {
     return [
-        'index' => ['label' => 'Tableau de bord', 'href' => admin_url('index.php')],
-        'products' => ['label' => 'Produits', 'href' => admin_url('products.php')],
-        'blog' => ['label' => 'Blog', 'href' => admin_url('blog.php')],
-        'orders' => ['label' => 'Commandes', 'href' => admin_url('orders.php')],
+        'index' => ['label' => t('admin.nav.dashboard'), 'href' => admin_url('index.php')],
+        'products' => ['label' => t('admin.nav.products'), 'href' => admin_url('products.php')],
+        'blog' => ['label' => t('admin.nav.blog'), 'href' => admin_url('blog.php')],
+        'orders' => ['label' => t('admin.nav.orders'), 'href' => admin_url('orders.php')],
     ];
 }
 
 function admin_order_statuses(): array
 {
     return [
-        '' => 'Tous',
-        'processing' => 'En traitement',
-        'pending_payment' => 'Paiement en attente',
-        'paid' => 'Payee',
-        'shipped' => 'Expediee',
-        'delivered' => 'Livree',
-        'cancelled' => 'Annulee',
+        '' => t('admin.status.all'),
+        'processing' => t('admin.status.processing'),
+        'pending_payment' => t('admin.status.pending_payment'),
+        'paid' => t('admin.status.paid'),
+        'shipped' => t('admin.status.shipped'),
+        'delivered' => t('admin.status.delivered'),
+        'cancelled' => t('admin.status.cancelled'),
     ];
 }
 
@@ -79,19 +79,19 @@ function admin_order_groups(): array
 {
     return [
         'active' => [
-            'label' => 'En cours',
+            'label' => t('admin.group.active'),
             'statuses' => ['processing', 'pending_payment'],
         ],
         'validated' => [
-            'label' => 'Validees',
+            'label' => t('admin.group.validated'),
             'statuses' => ['paid', 'shipped', 'delivered'],
         ],
         'cancelled' => [
-            'label' => 'Annulees',
+            'label' => t('admin.group.cancelled'),
             'statuses' => ['cancelled'],
         ],
         'all' => [
-            'label' => 'Historique',
+            'label' => t('admin.group.all'),
             'statuses' => [],
         ],
     ];
@@ -276,7 +276,7 @@ function admin_order_update_status(int $orderId, string $status): array
         return ['ok' => false, 'errors' => ['Statut invalide.']];
     }
 
-    $stmt = db()->prepare('UPDATE orders SET status = :status WHERE id = :id LIMIT 1');
+    $stmt = db()->prepare('UPDATE orders SET status = :status WHERE id = :id');
     $stmt->execute([
         ':status' => $status,
         ':id' => $orderId,
@@ -288,6 +288,19 @@ function admin_order_update_status(int $orderId, string $status): array
 function admin_availability_label(string $availability): string
 {
     return catalog_availability_options()[$availability] ?? $availability;
+}
+
+function admin_availability_badge_class(string $availability): string
+{
+    $map = [
+        'in_stock' => 'admin-badge--avail-in-stock',
+        'out_of_stock' => 'admin-badge--avail-out-of-stock',
+        'backorder' => 'admin-badge--avail-backorder',
+        'preorder' => 'admin-badge--avail-preorder',
+        'discontinued' => 'admin-badge--avail-discontinued',
+    ];
+
+    return $map[$availability] ?? 'admin-badge--avail-default';
 }
 
 function admin_product_status_label(string $status): string

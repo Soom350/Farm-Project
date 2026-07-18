@@ -12,70 +12,70 @@ if (!$admin) {
 $stats = admin_dashboard_stats();
 $recentOrders = admin_orders_search([], 5, 0);
 
-$pageTitle = 'Tableau de bord | Admin';
-$adminPageTitle = 'Tableau de bord';
+$pageTitle = t('admin.dashboard.title') . ' | Admin';
+$adminPageTitle = t('admin.dashboard.title');
 require __DIR__ . '/layout_top.php';
 ?>
 
 <?php if (app_frontend_only()): ?>
     <div class="alert alert--error" role="alert">
-        <div class="alert__title">Mode design</div>
-        <div>Le back est desactive. L'interface admin est visible, mais les donnees DB ne sont pas chargees.</div>
+        <div class="alert__title"><?= h(t('admin.design.title')) ?></div>
+        <div><?= h(t('admin.design.admin_disabled')) ?></div>
     </div>
 <?php endif; ?>
 
 <div class="admin-stats">
     <article class="admin-stat-card">
-        <p class="admin-stat-card__label">Commandes</p>
+        <p class="admin-stat-card__label"><?= h(t('admin.dashboard.orders')) ?></p>
         <p class="admin-stat-card__value"><?= h((string)$stats['orders_count']) ?></p>
     </article>
     <article class="admin-stat-card">
-        <p class="admin-stat-card__label">En attente</p>
+        <p class="admin-stat-card__label"><?= h(t('admin.dashboard.pending')) ?></p>
         <p class="admin-stat-card__value"><?= h((string)$stats['orders_pending']) ?></p>
     </article>
     <article class="admin-stat-card">
-        <p class="admin-stat-card__label">Chiffre d'affaires</p>
+        <p class="admin-stat-card__label"><?= h(t('admin.dashboard.revenue')) ?></p>
         <p class="admin-stat-card__value"><?= h(money((float)$stats['revenue_total'])) ?></p>
     </article>
     <article class="admin-stat-card">
-        <p class="admin-stat-card__label">Produits</p>
+        <p class="admin-stat-card__label"><?= h(t('admin.dashboard.products')) ?></p>
         <p class="admin-stat-card__value"><?= h((string)$stats['products_count']) ?></p>
     </article>
     <article class="admin-stat-card">
-        <p class="admin-stat-card__label">Articles blog</p>
+        <p class="admin-stat-card__label"><?= h(t('admin.dashboard.blog_posts')) ?></p>
         <p class="admin-stat-card__value"><?= h((string)$stats['blog_posts_count']) ?></p>
     </article>
 </div>
 
 <div class="admin-panel">
     <div class="admin-panel__header">
-        <h2 class="admin-panel__title">Acces rapide</h2>
+        <h2 class="admin-panel__title"><?= h(t('admin.dashboard.quick_access')) ?></h2>
     </div>
     <div class="admin-actions">
-        <a class="btn btn--primary" href="<?= h(admin_url('products.php')) ?>">Gerer les produits</a>
-        <a class="btn btn--secondary" href="<?= h(admin_url('blog.php')) ?>">Gerer le blog</a>
-        <a class="btn btn--secondary" href="<?= h(admin_url('orders.php')) ?>">Gerer les commandes</a>
+        <a class="btn btn--primary" href="<?= h(admin_url('products.php')) ?>"><?= h(t('admin.dashboard.manage_products')) ?></a>
+        <a class="btn btn--secondary" href="<?= h(admin_url('blog.php')) ?>"><?= h(t('admin.dashboard.manage_blog')) ?></a>
+        <a class="btn btn--secondary" href="<?= h(admin_url('orders.php')) ?>"><?= h(t('admin.dashboard.manage_orders')) ?></a>
     </div>
 </div>
 
 <div class="admin-panel">
     <div class="admin-panel__header">
-        <h2 class="admin-panel__title">Commandes recentes</h2>
-        <a class="btn btn--secondary btn--sm" href="<?= h(admin_url('orders.php')) ?>">Voir tout</a>
+        <h2 class="admin-panel__title"><?= h(t('admin.dashboard.recent_orders')) ?></h2>
+        <a class="btn btn--secondary btn--sm" href="<?= h(admin_url('orders.php')) ?>"><?= h(t('admin.dashboard.view_all')) ?></a>
     </div>
 
     <?php if (!count($recentOrders)): ?>
-        <p class="admin-empty">Aucune commande pour le moment.</p>
+        <p class="admin-empty"><?= h(t('admin.dashboard.no_orders')) ?></p>
     <?php else: ?>
         <div class="admin-table-wrap">
             <table class="admin-table">
                 <thead>
                     <tr>
-                        <th scope="col">Reference</th>
-                        <th scope="col">Client</th>
-                        <th scope="col">Statut</th>
-                        <th scope="col">Total</th>
-                        <th scope="col">Date</th>
+                        <th scope="col"><?= h(t('admin.dashboard.reference')) ?></th>
+                        <th scope="col"><?= h(t('admin.dashboard.client')) ?></th>
+                        <th scope="col"><?= h(t('admin.dashboard.status')) ?></th>
+                        <th scope="col"><?= h(t('admin.dashboard.total')) ?></th>
+                        <th scope="col"><?= h(t('admin.dashboard.date')) ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -83,7 +83,7 @@ require __DIR__ . '/layout_top.php';
                         <tr>
                             <td><a href="<?= h(admin_url('order.php?order=' . rawurlencode((string)$order['order_ref']))) ?>"><?= h((string)$order['order_ref']) ?></a></td>
                             <td><?= h((string)($order['customer_name'] ?? '')) ?></td>
-                            <td><span class="admin-badge"><?= h((string)$order['status']) ?></span></td>
+                            <td><span class="admin-badge"><?= h((string)(admin_order_statuses()[$order['status']] ?? $order['status'])) ?></span></td>
                             <td><?= h(money((float)$order['total'], (string)$order['currency'])) ?></td>
                             <td><?= h((string)$order['created_at']) ?></td>
                         </tr>

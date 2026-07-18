@@ -15,13 +15,13 @@ $info = flash_get('info');
 
 if (!$order) {
     http_response_code(404);
-    $pageTitle = 'Commande introuvable | Admin';
-    $adminPageTitle = 'Commande introuvable';
+    $pageTitle = t('admin.order.not_found') . ' | Admin';
+    $adminPageTitle = t('admin.order.not_found');
     require __DIR__ . '/layout_top.php';
     ?>
     <div class="admin-panel">
-        <p class="admin-empty">Commande introuvable: <?= h($orderRef) ?></p>
-        <a class="btn btn--secondary" href="<?= h(admin_url('orders.php')) ?>">Retour aux commandes</a>
+        <p class="admin-empty"><?= h(t('admin.order.not_found_msg', ['ref' => $orderRef])) ?></p>
+        <a class="btn btn--secondary" href="<?= h(admin_url('orders.php')) ?>"><?= h(t('admin.order.back_orders')) ?></a>
     </div>
     <?php
     require __DIR__ . '/layout_bottom.php';
@@ -33,10 +33,10 @@ if (is_post() && ($_POST['action'] ?? '') === 'update_status') {
     $newStatus = trim((string)($_POST['status'] ?? ''));
     $result = admin_order_update_status((int)$order['id'], $newStatus);
     if ($result['ok'] ?? false) {
-        flash_set('info', 'Statut mis a jour.');
+        flash_set('info', t('admin.order.status_updated'));
         redirect(admin_url('order.php?order=' . rawurlencode($orderRef)));
     }
-    $errors = (array)($result['errors'] ?? ['Erreur lors de la mise a jour.']);
+    $errors = (array)($result['errors'] ?? [t('admin.order.update_failed')]);
 }
 
 $order = admin_order_get_by_ref($orderRef) ?? $order;
@@ -49,19 +49,19 @@ require __DIR__ . '/layout_top.php';
 ?>
 
 <div class="admin-actions">
-    <a class="btn btn--secondary btn--sm" href="<?= h(admin_url('orders.php')) ?>">Retour a la liste</a>
+    <a class="btn btn--secondary btn--sm" href="<?= h(admin_url('orders.php')) ?>"><?= h(t('admin.order.back_orders')) ?></a>
 </div>
 
 <?php if ($info): ?>
     <div class="alert">
-        <div class="alert__title">Information</div>
+        <div class="alert__title"><?= h(t('admin.common.info')) ?></div>
         <div><?= h($info) ?></div>
     </div>
 <?php endif; ?>
 
 <?php if ($errors): ?>
     <div class="alert alert--error" role="alert">
-        <div class="alert__title">Erreur</div>
+        <div class="alert__title"><?= h(t('admin.common.error')) ?></div>
         <ul class="alert__list">
             <?php foreach ($errors as $msg): ?>
                 <li><?= h((string)$msg) ?></li>
@@ -73,59 +73,59 @@ require __DIR__ . '/layout_top.php';
 <div class="admin-grid">
     <article class="admin-panel">
         <div class="admin-panel__header">
-            <h2 class="admin-panel__title">Client</h2>
+            <h2 class="admin-panel__title"><?= h(t('admin.order.client')) ?></h2>
             <span class="admin-badge"><?= h((string)(admin_order_statuses()[$order['status']] ?? $order['status'])) ?></span>
         </div>
         <dl class="admin-dl">
-            <div><dt>Reference</dt><dd><?= h((string)$order['order_ref']) ?></dd></div>
-            <div><dt>Utilisateur</dt><dd>#<?= h((string)($order['customer_user_id'] ?? '')) ?> — <?= h((string)($order['customer_name'] ?? '')) ?></dd></div>
-            <div><dt>Email</dt><dd><?= h((string)($order['customer_email'] ?? '')) ?></dd></div>
-            <div><dt>Telephone</dt><dd><?= h((string)($order['customer_phone'] ?? '')) ?></dd></div>
+            <div><dt><?= h(t('admin.dashboard.reference')) ?></dt><dd><?= h((string)$order['order_ref']) ?></dd></div>
+            <div><dt><?= h(t('admin.order.user')) ?></dt><dd>#<?= h((string)($order['customer_user_id'] ?? '')) ?> — <?= h((string)($order['customer_name'] ?? '')) ?></dd></div>
+            <div><dt><?= h(t('admin.order.email')) ?></dt><dd><?= h((string)($order['customer_email'] ?? '')) ?></dd></div>
+            <div><dt><?= h(t('admin.order.phone')) ?></dt><dd><?= h((string)($order['customer_phone'] ?? '')) ?></dd></div>
             <?php if (!empty($order['customer_company'])): ?>
-                <div><dt>Entreprise</dt><dd><?= h((string)$order['customer_company']) ?></dd></div>
+                <div><dt><?= h(t('admin.order.company')) ?></dt><dd><?= h((string)$order['customer_company']) ?></dd></div>
             <?php endif; ?>
-            <div><dt>Creee le</dt><dd><?= h((string)$order['created_at']) ?></dd></div>
+            <div><dt><?= h(t('admin.order.created')) ?></dt><dd><?= h((string)$order['created_at']) ?></dd></div>
         </dl>
     </article>
 
     <article class="admin-panel">
         <div class="admin-panel__header">
-            <h2 class="admin-panel__title">Livraison (d'ou / vers ou)</h2>
+            <h2 class="admin-panel__title"><?= h(t('admin.order.shipping')) ?></h2>
         </div>
         <dl class="admin-dl">
-            <div><dt>Pays</dt><dd><?= h(admin_country_label((string)($order['shipping_country'] ?? ''))) ?> (<?= h((string)($order['shipping_country'] ?? '')) ?>)</dd></div>
-            <div><dt>Adresse</dt><dd><?= h((string)$order['shipping_line1']) ?></dd></div>
+            <div><dt><?= h(t('admin.order.country')) ?></dt><dd><?= h(admin_country_label((string)($order['shipping_country'] ?? ''))) ?> (<?= h((string)($order['shipping_country'] ?? '')) ?>)</dd></div>
+            <div><dt><?= h(t('admin.order.address')) ?></dt><dd><?= h((string)$order['shipping_line1']) ?></dd></div>
             <?php if (!empty($order['shipping_line2'])): ?>
-                <div><dt>Complement</dt><dd><?= h((string)$order['shipping_line2']) ?></dd></div>
+                <div><dt><?= h(t('admin.order.address_extra')) ?></dt><dd><?= h((string)$order['shipping_line2']) ?></dd></div>
             <?php endif; ?>
-            <div><dt>Ville</dt><dd><?= h((string)$order['shipping_city']) ?><?= !empty($order['shipping_region']) ? ', ' . h((string)$order['shipping_region']) : '' ?></dd></div>
-            <div><dt>Code postal</dt><dd><?= h((string)$order['shipping_postal_code']) ?></dd></div>
-            <div><dt>Mode</dt><dd><?= h((string)$order['delivery_method']) ?> (<?= h((string)$order['delivery_estimate_days']) ?> jours)</dd></div>
+            <div><dt><?= h(t('admin.order.city')) ?></dt><dd><?= h((string)$order['shipping_city']) ?><?= !empty($order['shipping_region']) ? ', ' . h((string)$order['shipping_region']) : '' ?></dd></div>
+            <div><dt><?= h(t('admin.order.postal_code')) ?></dt><dd><?= h((string)$order['shipping_postal_code']) ?></dd></div>
+            <div><dt><?= h(t('admin.order.delivery_mode')) ?></dt><dd><?= h((string)$order['delivery_method']) ?> (<?= h(t('admin.order.delivery_days', ['days' => (string)$order['delivery_estimate_days']])) ?>)</dd></div>
         </dl>
     </article>
 
     <article class="admin-panel">
         <div class="admin-panel__header">
-            <h2 class="admin-panel__title">Paiement</h2>
+            <h2 class="admin-panel__title"><?= h(t('admin.order.payment')) ?></h2>
         </div>
         <dl class="admin-dl">
-            <div><dt>Sous-total</dt><dd><?= h(money((float)$order['subtotal'], (string)$order['currency'])) ?></dd></div>
-            <div><dt>Livraison</dt><dd><?= h(money((float)$order['shipping'], (string)$order['currency'])) ?></dd></div>
-            <div><dt>Taxes</dt><dd><?= h(money((float)$order['taxes'], (string)$order['currency'])) ?> (<?= h((string)round((float)$order['tax_rate'] * 100, 1)) ?>%)</dd></div>
-            <div><dt>Total</dt><dd><strong><?= h(money((float)$order['total'], (string)$order['currency'])) ?></strong></dd></div>
-            <div><dt>Methode</dt><dd><?= h((string)$order['payment_method']) ?><?= !empty($order['payment_card_last4']) ? ' •••• ' . h((string)$order['payment_card_last4']) : '' ?></dd></div>
+            <div><dt><?= h(t('admin.order.subtotal')) ?></dt><dd><?= h(money((float)$order['subtotal'], (string)$order['currency'])) ?></dd></div>
+            <div><dt><?= h(t('admin.order.shipping_cost')) ?></dt><dd><?= h(money((float)$order['shipping'], (string)$order['currency'])) ?></dd></div>
+            <div><dt><?= h(t('admin.order.taxes')) ?></dt><dd><?= h(money((float)$order['taxes'], (string)$order['currency'])) ?> (<?= h((string)round((float)$order['tax_rate'] * 100, 1)) ?>%)</dd></div>
+            <div><dt><?= h(t('admin.dashboard.total')) ?></dt><dd><strong><?= h(money((float)$order['total'], (string)$order['currency'])) ?></strong></dd></div>
+            <div><dt><?= h(t('admin.order.method')) ?></dt><dd><?= h((string)$order['payment_method']) ?><?= !empty($order['payment_card_last4']) ? ' •••• ' . h((string)$order['payment_card_last4']) : '' ?></dd></div>
         </dl>
     </article>
 
     <article class="admin-panel">
         <div class="admin-panel__header">
-            <h2 class="admin-panel__title">Mettre a jour le statut</h2>
+            <h2 class="admin-panel__title"><?= h(t('admin.order.update_status')) ?></h2>
         </div>
         <form method="post" action="<?= h(admin_url('order.php?order=' . rawurlencode($orderRef))) ?>" class="admin-filters">
             <input type="hidden" name="_csrf" value="<?= h(csrf_token()) ?>">
             <input type="hidden" name="action" value="update_status">
             <div class="field">
-                <label for="status">Statut</label>
+                <label for="status"><?= h(t('admin.dashboard.status')) ?></label>
                 <select class="form-control form-control--sm" id="status" name="status" required>
                     <?php foreach ($statuses as $key => $label): ?>
                         <?php if ($key === '') continue; ?>
@@ -133,28 +133,28 @@ require __DIR__ . '/layout_top.php';
                     <?php endforeach; ?>
                 </select>
             </div>
-            <button class="btn btn--primary btn--sm" type="submit">Enregistrer</button>
+            <button class="btn btn--primary btn--sm" type="submit"><?= h(t('admin.common.save')) ?></button>
         </form>
     </article>
 </div>
 
 <div class="admin-panel">
     <div class="admin-panel__header">
-        <h2 class="admin-panel__title">Produits commandes</h2>
+        <h2 class="admin-panel__title"><?= h(t('admin.order.products')) ?></h2>
     </div>
 
     <?php if (!count($items)): ?>
-        <p class="admin-empty">Aucun article.</p>
+        <p class="admin-empty"><?= h(t('admin.order.no_items')) ?></p>
     <?php else: ?>
         <div class="admin-table-wrap">
             <table class="admin-table">
                 <thead>
                     <tr>
-                        <th scope="col">SKU</th>
-                        <th scope="col">Produit</th>
-                        <th scope="col">Prix unitaire</th>
-                        <th scope="col">Quantite</th>
-                        <th scope="col">Total ligne</th>
+                        <th scope="col"><?= h(t('admin.products.sku')) ?></th>
+                        <th scope="col"><?= h(t('admin.products.product')) ?></th>
+                        <th scope="col"><?= h(t('admin.order.unit_price')) ?></th>
+                        <th scope="col"><?= h(t('admin.order.quantity')) ?></th>
+                        <th scope="col"><?= h(t('admin.order.line_total')) ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -172,5 +172,7 @@ require __DIR__ . '/layout_top.php';
         </div>
     <?php endif; ?>
 </div>
+
+<?php require __DIR__ . '/partials/order-documents-panel.php'; ?>
 
 <?php require __DIR__ . '/layout_bottom.php'; ?>

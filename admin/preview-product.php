@@ -18,7 +18,7 @@ if (is_post() && ($_POST['action'] ?? '') === 'preview') {
 $preview = admin_preview_get();
 if (!$preview || ($preview['type'] ?? '') !== 'product') {
     http_response_code(400);
-    echo 'Aucun apercu produit disponible.';
+    echo t('admin.preview.product_none');
     exit;
 }
 
@@ -26,18 +26,18 @@ $product = admin_preview_product_from_input((array)($preview['data'] ?? []));
 $previewStatus = admin_product_status_label((string)($product['status'] ?? 'inactive'));
 $previewAvailability = admin_availability_label((string)($product['availability'] ?? 'in_stock'));
 
-$pageTitle = 'Apercu produit | Admin';
+$pageTitle = t('admin.preview.product_title') . ' | Admin';
 require dirname(__DIR__) . '/layout_top.php';
 ?>
 
 <div class="preview-banner" role="status">
-    <strong>Apercu admin</strong> — Ce produit n'est pas encore publie tel quel sur le site.
-    Statut: <?= h($previewStatus) ?> · Disponibilite: <?= h($previewAvailability) ?>
+    <strong><?= h(t('admin.preview.banner')) ?></strong> — <?= h(t('admin.preview.product_banner')) ?>
+    <?= h(t('admin.preview.status_availability', ['status' => $previewStatus, 'availability' => $previewAvailability])) ?>
 </div>
 
 <section class="services" aria-labelledby="preview-product-title">
     <header class="services__header">
-        <p class="services__eyebrow">Apercu produit</p>
+        <p class="services__eyebrow"><?= h(t('admin.preview.product_eyebrow')) ?></p>
         <h1 class="services__title" id="preview-product-title"><?= h((string)$product['name']) ?></h1>
         <p class="services__lead"><?= h((string)$product['short_description']) ?></p>
     </header>
@@ -52,8 +52,8 @@ require dirname(__DIR__) . '/layout_top.php';
         <div class="product-detail__info">
             <p class="service-card__text">
                 <strong>SKU:</strong> <?= h((string)$product['sku']) ?><br>
-                <strong>Prix:</strong> <?= h(money((float)$product['price'], (string)$product['currency'])) ?> / <?= h((string)$product['unit']) ?><br>
-                <strong>Stock:</strong> <?= h((string)$product['stock_qty']) ?>
+                <strong><?= h(t('admin.preview.price')) ?>:</strong> <?= h(money((float)$product['price'], (string)$product['currency'])) ?> / <?= h((string)$product['unit']) ?><br>
+                <strong><?= h(t('admin.products.stock')) ?>:</strong> <?= h((string)$product['stock_qty']) ?>
             </p>
             <p class="service-card__text"><?= nl2br(h((string)$product['description'])) ?></p>
         </div>
@@ -61,7 +61,7 @@ require dirname(__DIR__) . '/layout_top.php';
 </section>
 
 <div class="preview-banner preview-banner--footer">
-    <a class="btn btn--secondary btn--sm" href="javascript:window.close();">Fermer l'apercu</a>
+    <a class="btn btn--secondary btn--sm" href="javascript:window.close();"><?= h(t('admin.preview.close')) ?></a>
 </div>
 
 <?php require dirname(__DIR__) . '/layout_bottom.php'; ?>
