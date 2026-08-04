@@ -106,6 +106,41 @@ function app_url(string $path): string
     return ($base !== '' ? $base : '') . '/' . ltrim($path, '/');
 }
 
+/**
+ * Absolute URL (pour emails, webhooks, etc.).
+ * Prefere l'origine de APP_URL, puis reconstruit le chemin projet via app_url().
+ */
+function app_absolute_url(string $path = ''): string
+{
+    if ($path !== '' && preg_match('#^https?://#i', $path)) {
+        return $path;
+    }
+
+    $projectPath = $path === ''
+        ? app_base_path()
+        : (str_starts_with($path, '/') ? $path : app_url($path));
+
+    $configured = rtrim((string)app_env('APP_URL', ''), '/');
+    if ($configured !== '') {
+        $parts = parse_url($configured);
+        $host = (string)($parts['host'] ?? 'localhost');
+        $scheme = (string)($parts['scheme'] ?? 'http');
+        $origin = $scheme . '://' . $host;
+        if (!empty($parts['port'])) {
+            $origin .= ':' . $parts['port'];
+        }
+        return $origin . $projectPath;
+    }
+
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || ((string)($_SERVER['SERVER_PORT'] ?? '') === '443')
+        || (strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https');
+    $scheme = $https ? 'https' : 'http';
+    $host = (string)($_SERVER['HTTP_HOST'] ?? 'localhost');
+
+    return $scheme . '://' . $host . $projectPath;
+}
+
 function url_with_params(string $path, array $params = []): string
 {
     if (!$params) return $path;

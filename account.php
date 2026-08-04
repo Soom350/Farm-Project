@@ -5,24 +5,10 @@ require_once __DIR__ . '/lib_auth.php';
 require_once __DIR__ . '/lib_orders.php';
 require_once __DIR__ . '/lib_account.php';
 
-if (!app_frontend_only()) {
-    auth_require_login('account.php');
-}
+auth_require_login_strict('account.php');
 $u = auth_user();
-
 if (!$u) {
-    if (!app_frontend_only()) {
-        redirect(url_with_params('auth/login.php', ['next' => 'account.php']));
-    }
-    // Mode design: profil démo pour travailler le design de la page.
-    $u = [
-        'id' => 1,
-        'email' => 'demo@timbuktu-farming.test',
-        'full_name' => 'Utilisateur Démo',
-        'phone' => '+1 555 0100',
-        'company_name' => 'Timbuktu Demo Co.',
-        'email_verified_at' => null,
-    ];
+    redirect(url_with_params('auth/login.php', ['next' => 'account.php']));
 }
 
 // Resend verification
@@ -31,8 +17,16 @@ if (is_post() && ($_POST['action'] ?? '') === 'resend_verification') {
     if (app_frontend_only()) {
         flash_set('info', 'Mode design: renvoi d’email désactivé pour le moment.');
     } else {
+        require_once __DIR__ . '/lib_mail.php';
         auth_send_verification_email((int)$u['id']);
-        flash_set('info', 'Email de vérification renvoyé (démo: voir data/mail.log).');
+        $mode = (string)($_SESSION['_last_mail_mode'] ?? 'log');
+        if ($mode === 'smtp' && !empty($_SESSION['_last_mail_ok'])) {
+            flash_set('info', 'Email de vérification envoyé. Vérifiez votre boîte (et les spams).');
+        } elseif ($mode === 'smtp') {
+            flash_set('info', 'Envoi SMTP échoué: ' . (string)($_SESSION['_last_mail_error'] ?? 'erreur'));
+        } else {
+            flash_set('info', 'SMTP non configuré: ouvrez le lien affiché sur la page de vérification.');
+        }
     }
     redirect('account.php');
 }

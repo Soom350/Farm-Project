@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../lib_auth.php';
+require_once __DIR__ . '/../lib_mail.php';
 
 $next = safe_next_url('checkout.php');
 $u = auth_user();
@@ -23,12 +24,23 @@ if (is_post()) {
         flash_set('info', 'Mode design: renvoi d’email désactivé pour le moment.');
     } else {
         auth_send_verification_email((int)$u['id']);
-        flash_set('info', 'Email de vérification renvoyé (voir data/mail.log).');
+        $mode = (string)($_SESSION['_last_mail_mode'] ?? 'log');
+        if ($mode === 'smtp' && !empty($_SESSION['_last_mail_ok'])) {
+            flash_set('info', 'Email de vérification envoyé. Vérifiez votre boîte de réception (et les spams).');
+        } elseif ($mode === 'smtp') {
+            flash_set('info', 'Envoi SMTP échoué: ' . (string)($_SESSION['_last_mail_error'] ?? 'erreur inconnue'));
+        } else {
+            flash_set('info', 'SMTP non configuré: utilisez le lien de vérification ci-dessous (mode local).');
+        }
     }
     redirect(url_with_params('verify-required.php', ['next' => $next]));
 }
 
 $info = flash_get('info');
+$verifyLink = (string)($_SESSION['_last_verify_link'] ?? '');
+$mailMode = (string)($_SESSION['_last_mail_mode'] ?? '');
+$showDevLink = $verifyLink !== '' && ($mailMode === 'log' || !mail_is_smtp_configured());
+
 $pageTitle = 'Vérification requise | Timbuktu Farming';
 $pageDescription = 'Vérification email requise avant achat.';
 require __DIR__ . '/../layout_top.php';
@@ -55,6 +67,16 @@ require __DIR__ . '/../layout_top.php';
                     Connecté en tant que <strong><?= h((string)$u['email']) ?></strong>.
                 </p>
 
+                <?php if ($showDevLink): ?>
+                    <div class="alert">
+                        <div class="alert__title">Lien de vérification</div>
+                        <div>
+                            <p>Aucun SMTP n’est configuré pour l’instant. Cliquez ici pour vérifier votre email :</p>
+                            <p><a href="<?= h($verifyLink) ?>"><?= h($verifyLink) ?></a></p>
+                        </div>
+                    </div>
+                <?php endif; ?>
+
                 <form method="post" action="<?= h(url_with_params('verify-required.php', ['next' => $next])) ?>" class="actions">
                     <input type="hidden" name="_csrf" value="<?= h(csrf_token()) ?>">
                     <input type="hidden" name="next" value="<?= h($next) ?>">
@@ -71,4 +93,3 @@ require __DIR__ . '/../layout_top.php';
 </section>
 
 <?php require __DIR__ . '/../layout_bottom.php'; ?>
-

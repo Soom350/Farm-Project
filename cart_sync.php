@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/lib_cart.php';
+require_once __DIR__ . '/lib_auth.php';
 
 // Endpoint utilisé par le panier JS (index.php) pour synchroniser le contenu vers la session PHP.
 // Requête attendue: POST JSON { items: [{ id: "p1", qty: 2 }, ...] }
@@ -15,6 +16,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
 }
 
 require_csrf();
+if (!auth_is_logged_in()) {
+    http_response_code(401);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['ok' => false, 'error' => 'Connexion requise pour modifier le panier.']);
+    exit;
+}
 
 $rawBody = file_get_contents('php://input');
 $data = json_decode($rawBody ?: '', true);

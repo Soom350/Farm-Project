@@ -22,6 +22,16 @@ function db_pdo_is_pgsql(PDO $pdo): bool
     return ((string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME)) === 'pgsql';
 }
 
+function db_is_degraded(): bool
+{
+    return defined('APP_DB_FALLBACK') && APP_DB_FALLBACK === true;
+}
+
+function db_degraded_reason(): ?string
+{
+    return defined('APP_DB_FALLBACK_REASON') ? (string)APP_DB_FALLBACK_REASON : null;
+}
+
 function db_path(): string
 {
     return __DIR__ . DIRECTORY_SEPARATOR . 'data' . DIRECTORY_SEPARATOR . 'app.sqlite';
@@ -93,7 +103,16 @@ function db(): PDO
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
     ];
 
-    if (db_is_pgsql()) {
+    $drivers = PDO::getAvailableDrivers();
+    $wantPgsql = db_is_pgsql();
+
+    if ($wantPgsql) {
+        if (!in_array('pgsql', $drivers, true)) {
+            throw new RuntimeException(
+                'Driver PDO pgsql manquant pour Apache/PHP. Activez extension=pdo_pgsql (et pgsql) dans php.ini, '
+                . 'puis redemarrez Apache. Drivers disponibles: ' . implode(', ', $drivers ?: ['(aucun)'])
+            );
+        }
         try {
             $cfg = db_pgsql_config();
             $pgOptions = $options + [
@@ -101,13 +120,28 @@ function db(): PDO
             ];
             $pdo = new PDO($cfg['dsn'], $cfg['user'], $cfg['password'], $pgOptions);
         } catch (Throwable $e) {
+            $allowFallback = filter_var((string)app_env('APP_DB_FALLBACK', 'false'), FILTER_VALIDATE_BOOLEAN);
+            if (!$allowFallback) {
+                throw new RuntimeException('Connexion PostgreSQL/Supabase impossible: ' . $e->getMessage(), 0, $e);
+            }
             // Keep the site usable even when remote DB connectivity is temporarily broken.
             error_log('DB pgsql connection failed, fallback to sqlite: ' . $e->getMessage());
+            if (!defined('APP_DB_FALLBACK')) {
+                define('APP_DB_FALLBACK', true);
+                define('APP_DB_FALLBACK_REASON', $e->getMessage());
+            }
             $pdo = null;
         }
     }
 
     if (!($pdo instanceof PDO)) {
+        if (!in_array('sqlite', $drivers, true)) {
+            throw new RuntimeException(
+                'Driver PDO sqlite manquant. Activez extension=pdo_sqlite dans php.ini, ou configurez DB_DRIVER=pgsql '
+                . 'avec pdo_pgsql. Drivers disponibles: ' . implode(', ', $drivers ?: ['(aucun)'])
+            );
+        }
+
         $dir = dirname(db_path());
         if (!is_dir($dir)) {
             mkdir($dir, 0775, true);

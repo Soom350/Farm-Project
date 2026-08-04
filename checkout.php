@@ -6,7 +6,7 @@ require_once __DIR__ . '/lib_auth.php';
 require_once __DIR__ . '/lib_db.php';
 
 $next = 'checkout.php';
-auth_require_login($next);
+auth_require_login_strict($next);
 auth_require_verified_email($next);
 $u = auth_user();
 
@@ -338,9 +338,8 @@ if (is_post()) {
 
         // Keep a "flash" copy for the confirmation page (without reading DB)
         if (!isset($errors['order']) && empty($useStripe)) {
-            // Confirmation email (demo: written in data/mail.log)
-            $body = "Thank you for your order.\n\nReference: {$orderRef}\nTotal: " . money((float)$totals['total'], (string)$totals['currency']) . "\nStatus: {$status}\n";
-            send_email((string)($u['email'] ?? ''), 'Order confirmation ' . $orderRef, $body);
+            $body = "Merci pour votre commande.\n\nReference: {$orderRef}\nTotal: " . money((float)$totals['total'], (string)$totals['currency']) . "\nStatut: {$status}\n\n— Timbuktu Farming";
+            send_email((string)($u['email'] ?? ''), 'Confirmation de commande ' . $orderRef, $body);
 
             $_SESSION['_last_order_ref'] = $orderRef;
         }

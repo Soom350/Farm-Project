@@ -269,6 +269,10 @@ function admin_order_update_status(int $orderId, string $status): array
     if (app_frontend_only()) {
         return ['ok' => false, 'errors' => ['Mode design: mise a jour de commande desactivee.']];
     }
+    if (function_exists('db_is_degraded') && db_is_degraded()) {
+        $reason = function_exists('db_degraded_reason') ? db_degraded_reason() : null;
+        return ['ok' => false, 'errors' => ['Base de donnees indisponible (mode secours). Modification des commandes bloquee.' . ($reason ? ' ' . $reason : '')]];
+    }
 
     $status = trim($status);
     $allowed = array_values(array_filter(array_keys(admin_order_statuses()), static fn(string $k): bool => $k !== ''));

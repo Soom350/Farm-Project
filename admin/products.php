@@ -130,7 +130,7 @@ require __DIR__ . '/layout_top.php';
                             <td>
                                 <div class="admin-actions">
                                     <a class="btn btn--secondary btn--sm" href="<?= h(admin_url('product-edit.php?id=' . rawurlencode((string)$product['id']))) ?>"><?= h(t('admin.common.edit')) ?></a>
-                                    <form method="post" action="<?= h(admin_url('products.php')) ?>" onsubmit="return confirm('<?= h(t('admin.products.confirm_delete')) ?>');">
+                                    <form method="post" action="<?= h(admin_url('products.php')) ?>" onsubmit="return confirm(<?= json_encode(t('admin.products.confirm_delete'), JSON_UNESCAPED_UNICODE) ?>);">
                                         <input type="hidden" name="_csrf" value="<?= h(csrf_token()) ?>">
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="product_id" value="<?= h((string)$product['id']) ?>">

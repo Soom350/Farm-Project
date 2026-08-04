@@ -39,7 +39,16 @@ function auth_is_email_verified(?array $user = null): bool
 
 function auth_require_login(string $next): void
 {
-    if (app_frontend_only()) return;
+    if (auth_is_logged_in()) return;
+    redirect(url_with_params('auth/login.php', ['next' => $next]));
+}
+
+/**
+ * Login obligatoire même en mode "frontend only".
+ * À utiliser pour toute action qui touche la base (panier/checkout/account).
+ */
+function auth_require_login_strict(string $next): void
+{
     if (auth_is_logged_in()) return;
     redirect(url_with_params('auth/login.php', ['next' => $next]));
 }
@@ -244,9 +253,15 @@ function auth_send_verification_email(int $userId): void
         ':created' => gmdate('c'),
     ]);
 
-    $link = url_with_params('auth/verify.php', ['token' => $raw]);
-    $body = "Hello,\n\nPlease verify your email by clicking on this link:\n{$link}\n\nThis link expires in 24h.";
-    send_email((string)$u['email'], 'Email verification', $body);
+    $link = app_absolute_url(url_with_params('auth/verify.php', ['token' => $raw]));
+    $_SESSION['_last_verify_link'] = $link;
+    $name = trim((string)($u['full_name'] ?? ''));
+    $hello = $name !== '' ? "Bonjour {$name}," : 'Bonjour,';
+    $body = "{$hello}\n\nMerci de verifier votre adresse email en cliquant sur ce lien :\n{$link}\n\nCe lien expire dans 24h.\n\n— Timbuktu Farming";
+    $result = send_email((string)$u['email'], 'Verification de votre email', $body);
+    $_SESSION['_last_mail_mode'] = (string)($result['mode'] ?? 'log');
+    $_SESSION['_last_mail_ok'] = !empty($result['ok']);
+    $_SESSION['_last_mail_error'] = (string)($result['error'] ?? '');
 }
 
 function auth_verify_email_with_token(string $rawToken): array
@@ -326,9 +341,10 @@ function auth_request_password_reset(string $email): void
         ':created' => gmdate('c'),
     ]);
 
-    $link = url_with_params('auth/reset-password.php', ['token' => $raw]);
-    $body = "Hello,\n\nPlease reset your password by clicking on this link:\n{$link}\n\nThis link expires in 1h.";
-    send_email((string)$u['email'], 'Réinitialisation du mot de passe', $body);
+    $link = app_absolute_url(url_with_params('auth/reset-password.php', ['token' => $raw]));
+    $_SESSION['_last_reset_link'] = $link;
+    $body = "Bonjour,\n\nPour reinitialiser votre mot de passe, cliquez sur ce lien :\n{$link}\n\nCe lien expire dans 1h.\n\n— Timbuktu Farming";
+    send_email((string)$u['email'], 'Reinitialisation du mot de passe', $body);
 }
 
 function auth_reset_password(string $rawToken, string $newPassword): array
