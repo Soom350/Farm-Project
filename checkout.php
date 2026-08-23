@@ -12,15 +12,15 @@ $u = auth_user();
 
 $cart = cart_totals();
 if ($cart['qty_total'] <= 0) {
-    $pageTitle = 'Paiement | Timbuktu Farming';
+    $pageTitle = t('site.checkout.eyebrow') . ' | Timbuktu Farming';
     require __DIR__ . '/layout_top.php';
     ?>
     <section class="services">
         <article class="service-card">
             <div class="service-card__body">
-                <h1 class="service-card__title">Paiement</h1>
-                <p class="service-card__text">Votre panier est vide. Ajoutez des produits avant de commander.</p>
-                <a class="btn btn--primary" href="products.php">Voir les produits</a>
+                <h1 class="service-card__title"><?= h(t('site.checkout.eyebrow')) ?></h1>
+                <p class="service-card__text"><?= h(t('site.checkout.empty')) ?></p>
+                <a class="btn btn--primary" href="products.php"><?= h(t('site.cart_page.browse')) ?></a>
             </div>
         </article>
     </section>
@@ -79,11 +79,11 @@ if (is_post()) {
     }
 
     // 1) Customer info
-    if ($values['customer_full_name'] === '') $errors['customer_full_name'] = 'Full name required.';
+    if ($values['customer_full_name'] === '') $errors['customer_full_name'] = t('site.checkout.err_full_name');
     if ($values['customer_email'] === '' || !filter_var($values['customer_email'], FILTER_VALIDATE_EMAIL)) {
-        $errors['customer_email'] = 'Valid email required.';
+        $errors['customer_email'] = t('site.checkout.err_email');
     }
-    if ($values['customer_phone'] === '') $errors['customer_phone'] = 'Phone required.';
+    if ($values['customer_phone'] === '') $errors['customer_phone'] = t('site.checkout.err_phone');
 
     // 2) Addresses
     $shipAddr = [
@@ -106,42 +106,36 @@ if (is_post()) {
     }
 
     // Country selection sanity
-    if (!isset($countries[$values['shipping_country']])) $errors['shipping_country'] = 'Invalid country.';
-    if (!$billingSame && !isset($countries[$values['billing_country']])) $errors['billing_country'] = 'Invalid country.';
+    if (!isset($countries[$values['shipping_country']])) $errors['shipping_country'] = t('site.checkout.err_country');
+    if (!$billingSame && !isset($countries[$values['billing_country']])) $errors['billing_country'] = t('site.checkout.err_country');
 
-    // 5) Delivery options
     if (!isset($shippingMethods[$values['shipping_method']])) {
-        $errors['shipping_method'] = 'Invalid delivery option.';
+        $errors['shipping_method'] = t('site.checkout.err_delivery');
     }
 
-    // 4) Payment
     $pm = $values['payment_method'];
     if (!in_array($pm, ['card', 'bank_transfer', 'wallet'], true)) {
-        $errors['payment_method'] = 'Invalid payment method.';
+        $errors['payment_method'] = t('site.checkout.err_payment');
     }
     if (plugin_is_enabled('stripe') && !stripe_is_configured() && stripe_payment_uses_checkout($pm)) {
-        $errors['payment_method'] = 'Stripe est active mais non configure (copiez .env.example vers .env).';
+        $errors['payment_method'] = t('site.checkout.err_stripe_config');
     }
     if ($pm === 'card' && !$stripeActive) {
         if (!preg_match('/^\d{4}$/', $values['card_last4'])) {
-            $errors['card_last4'] = 'Last 4 digits required.';
+            $errors['card_last4'] = t('site.checkout.err_last4');
         }
-        // Simulate a PSP refusal to test resilience
         if ($values['card_last4'] === '0000') {
-            $errors['card_last4'] = 'Payment refused (simulation).';
+            $errors['card_last4'] = t('site.checkout.err_refused');
         }
     }
 
-    // 6) Legal
-    if (!$values['accept_terms']) $errors['accept_terms'] = 'You must accept the terms and conditions.';
-    if (!$values['accept_privacy']) $errors['accept_privacy'] = 'You must accept the privacy policy.';
+    if (!$values['accept_terms']) $errors['accept_terms'] = t('site.checkout.err_terms');
+    if (!$values['accept_privacy']) $errors['accept_privacy'] = t('site.checkout.err_privacy');
 
-    // B2B validation
-    if ($values['is_business'] && $values['company_name'] === '') $errors['company_name'] = 'Company name required (B2B).';
+    if ($values['is_business'] && $values['company_name'] === '') $errors['company_name'] = t('site.checkout.err_company');
 
     if (app_frontend_only()) {
-        // Design mode: leave the validation UI, but don't create an order / payment.
-        $errors['order'] = 'Design mode: order creation and payment disabled for now.';
+        $errors['order'] = t('site.checkout.err_design');
     }
 
     if (!count($errors)) {
@@ -304,7 +298,7 @@ if (is_post()) {
             $pdo->commit();
         } catch (Throwable) {
             $pdo->rollBack();
-            $errors['order'] = 'Server error when creating the order. Please try again.';
+            $errors['order'] = t('site.checkout.err_server');
             // Re-display: return to the standard render at the bottom (with $errors).
             // NB: we don't empty the cart if the creation fails.
             // (We leave $values and $cart unchanged)
@@ -333,13 +327,17 @@ if (is_post()) {
                 redirect((string)$session['url']);
             }
 
-            $errors['payment'] = 'Impossible de creer la session Stripe. Verifiez vos cles API.';
+            $errors['payment'] = t('site.checkout.err_stripe_session');
         }
 
         // Keep a "flash" copy for the confirmation page (without reading DB)
         if (!isset($errors['order']) && empty($useStripe)) {
-            $body = "Merci pour votre commande.\n\nReference: {$orderRef}\nTotal: " . money((float)$totals['total'], (string)$totals['currency']) . "\nStatut: {$status}\n\n— Timbuktu Farming";
-            send_email((string)($u['email'] ?? ''), 'Confirmation de commande ' . $orderRef, $body);
+            $body = t('site.checkout.email_body', [
+                'ref' => $orderRef,
+                'total' => money((float)$totals['total'], (string)$totals['currency']),
+                'status' => order_status_label($status),
+            ]);
+            send_email((string)($u['email'] ?? ''), t('site.checkout.email_subject', ['ref' => $orderRef]), $body);
 
             $_SESSION['_last_order_ref'] = $orderRef;
         }
@@ -357,35 +355,35 @@ if (is_post()) {
 
 $totalsPreview = checkout_compute_totals($values);
 
-$pageTitle = 'Paiement | Timbuktu Farming';
-$pageDescription = 'Paiement securise: client, adresses, livraison, paiement et conformite.';
+$pageTitle = t('site.checkout.eyebrow') . ' | Timbuktu Farming';
+$pageDescription = t('site.checkout.lead');
 require __DIR__ . '/layout_top.php';
 ?>
 
 <section class="services" aria-labelledby="checkout-title">
     <header class="services__header" data-reveal style="--reveal-delay: 0ms;">
-        <p class="services__eyebrow">Paiement</p>
-        <h1 class="services__title" id="checkout-title">Finaliser la commande</h1>
-        <p class="services__lead">Saisissez les donnees essentielles, puis confirmez le paiement.</p>
+        <p class="services__eyebrow"><?= h(t('site.checkout.eyebrow')) ?></p>
+        <h1 class="services__title" id="checkout-title"><?= h(t('site.checkout.title')) ?></h1>
+        <p class="services__lead"><?= h(t('site.checkout.lead')) ?></p>
     </header>
 
     <div class="services__grid services__grid--single">
         <article class="service-card">
             <div class="service-card__body">
-                <h2 class="service-card__title">Resume</h2>
+                <h2 class="service-card__title"><?= h(t('site.checkout.summary')) ?></h2>
                 <p class="service-card__text">
-                    <strong>Articles:</strong> <?= h((string)$totalsPreview['cart']['qty_total']) ?><br>
-                    <strong>Sous-total:</strong> <?= h(money((float)$totalsPreview['cart']['subtotal'])) ?><br>
-                    <strong>Livraison (estimee):</strong> <?= h(money((float)$totalsPreview['shipping'])) ?><br>
-                    <strong>Taxes (estimees):</strong> <?= h(money((float)$totalsPreview['taxes'])) ?><br>
-                    <strong>Total (estime):</strong> <?= h(money((float)$totalsPreview['total'])) ?>
+                    <strong><?= h(t('site.checkout.items')) ?>:</strong> <?= h((string)$totalsPreview['cart']['qty_total']) ?><br>
+                    <strong><?= h(t('site.checkout.subtotal')) ?>:</strong> <?= h(money((float)$totalsPreview['cart']['subtotal'])) ?><br>
+                    <strong><?= h(t('site.checkout.shipping_est')) ?>:</strong> <?= h(money((float)$totalsPreview['shipping'])) ?><br>
+                    <strong><?= h(t('site.checkout.taxes_est')) ?>:</strong> <?= h(money((float)$totalsPreview['taxes'])) ?><br>
+                    <strong><?= h(t('site.checkout.total_est')) ?>:</strong> <?= h(money((float)$totalsPreview['total'])) ?>
                 </p>
             </div>
         </article>
 
         <article class="service-card">
             <div class="service-card__body">
-                <h2 class="service-card__title">Informations et paiement</h2>
+                <h2 class="service-card__title"><?= h(t('site.checkout.info_payment')) ?></h2>
 
                 <?php $checkoutFlashError = flash_get('error'); ?>
                 <?php if ($checkoutFlashError): ?>
@@ -396,7 +394,7 @@ require __DIR__ . '/layout_top.php';
 
                 <?php if (count($errors)): ?>
                     <div class="alert alert--error" role="alert" aria-label="Validation errors">
-                        <div class="alert__title">Merci de corriger les champs en erreur</div>
+                        <div class="alert__title"><?= h(t('site.checkout.fix_errors')) ?></div>
                         <ul class="alert__list">
                             <?php foreach ($errors as $msg): ?>
                                 <li><?= h((string)$msg) ?></li>
@@ -409,40 +407,40 @@ require __DIR__ . '/layout_top.php';
                     <input type="hidden" name="_csrf" value="<?= h(csrf_token()) ?>">
 
                     <fieldset class="form-section">
-                        <legend><strong>1. Informations client</strong></legend>
+                        <legend><strong><?= h(t('site.checkout.s1')) ?></strong></legend>
                         <div class="grid grid--2">
                             <div class="field">
-                                <label for="customer_full_name">Nom complet</label>
+                                <label for="customer_full_name"><?= h(t('site.auth.signup.full_name')) ?></label>
                                 <input class="form-control" id="customer_full_name" name="customer_full_name" type="text" value="<?= h($values['customer_full_name']) ?>" required>
                             </div>
                             <div class="field">
-                                <label for="customer_email">Email</label>
+                                <label for="customer_email"><?= h(t('site.auth.email')) ?></label>
                                 <input class="form-control" id="customer_email" name="customer_email" type="email" value="<?= h($values['customer_email']) ?>" required>
                             </div>
                             <div class="field">
-                                <label for="customer_phone">Telephone</label>
+                                <label for="customer_phone"><?= h(t('site.auth.signup.phone')) ?></label>
                                 <input class="form-control" id="customer_phone" name="customer_phone" type="tel" value="<?= h($values['customer_phone']) ?>" required>
                             </div>
                             <div class="field field--checkbox">
-                                <label><input type="checkbox" name="is_business" value="1" <?= $values['is_business'] ? 'checked' : '' ?>> Commande entreprise (B2B)</label>
-                                <label><input type="checkbox" name="want_invoice" value="1" <?= $values['want_invoice'] ? 'checked' : '' ?>> Facture</label>
+                                <label><input type="checkbox" name="is_business" value="1" <?= $values['is_business'] ? 'checked' : '' ?>> <?= h(t('site.checkout.b2b')) ?></label>
+                                <label><input type="checkbox" name="want_invoice" value="1" <?= $values['want_invoice'] ? 'checked' : '' ?>> <?= h(t('site.checkout.invoice')) ?></label>
                             </div>
                             <div class="field">
-                                <label for="company_name">Societe (optionnel / requis si B2B)</label>
+                                <label for="company_name"><?= h(t('site.checkout.company')) ?></label>
                                 <input class="form-control" id="company_name" name="company_name" type="text" value="<?= h($values['company_name']) ?>">
                             </div>
                             <div class="field">
-                                <label for="vat_id">Numero TVA (optionnel)</label>
+                                <label for="vat_id"><?= h(t('site.checkout.vat')) ?></label>
                                 <input class="form-control" id="vat_id" name="vat_id" type="text" value="<?= h($values['vat_id']) ?>">
                             </div>
                         </div>
                     </fieldset>
 
                     <fieldset class="form-section">
-                        <legend><strong>2. Adresse de livraison</strong></legend>
+                        <legend><strong><?= h(t('site.checkout.s2')) ?></strong></legend>
                         <div class="grid grid--2">
                             <div class="field">
-                                <label for="shipping_country">Pays</label>
+                                <label for="shipping_country"><?= h(t('site.addresses.country')) ?></label>
                                 <select class="form-control" id="shipping_country" name="shipping_country" required>
                                     <?php foreach ($countries as $code => $label): ?>
                                         <option value="<?= h($code) ?>" <?= $values['shipping_country'] === $code ? 'selected' : '' ?>><?= h($label) ?></option>
@@ -450,36 +448,36 @@ require __DIR__ . '/layout_top.php';
                                 </select>
                             </div>
                             <div class="field">
-                                <label for="shipping_line1">Adresse</label>
+                                <label for="shipping_line1"><?= h(t('site.addresses.line1')) ?></label>
                                 <input class="form-control" id="shipping_line1" name="shipping_line1" type="text" value="<?= h($values['shipping_line1']) ?>" required>
                             </div>
                             <div class="field">
-                                <label for="shipping_line2">Complement (optionnel)</label>
+                                <label for="shipping_line2"><?= h(t('site.addresses.line2')) ?></label>
                                 <input class="form-control" id="shipping_line2" name="shipping_line2" type="text" value="<?= h($values['shipping_line2']) ?>">
                             </div>
                             <div class="field">
-                                <label for="shipping_city">Ville</label>
+                                <label for="shipping_city"><?= h(t('site.addresses.city')) ?></label>
                                 <input class="form-control" id="shipping_city" name="shipping_city" type="text" value="<?= h($values['shipping_city']) ?>" required>
                             </div>
                             <div class="field">
-                                <label for="shipping_region">Region/Etat (optionnel)</label>
+                                <label for="shipping_region"><?= h(t('site.addresses.region')) ?></label>
                                 <input class="form-control" id="shipping_region" name="shipping_region" type="text" value="<?= h($values['shipping_region']) ?>">
                             </div>
                             <div class="field">
-                                <label for="shipping_postal_code">Code postal</label>
+                                <label for="shipping_postal_code"><?= h(t('site.addresses.postal_code')) ?></label>
                                 <input class="form-control" id="shipping_postal_code" name="shipping_postal_code" type="text" value="<?= h($values['shipping_postal_code']) ?>" required>
                             </div>
                         </div>
                     </fieldset>
 
                     <fieldset class="form-section">
-                        <legend><strong>2bis. Adresse de facturation</strong></legend>
+                        <legend><strong><?= h(t('site.checkout.s2b')) ?></strong></legend>
                         <div class="field field--checkbox">
-                            <label><input type="checkbox" name="billing_same_as_shipping" value="1" <?= $values['billing_same_as_shipping'] ? 'checked' : '' ?>> Identique a l'adresse de livraison</label>
+                            <label><input type="checkbox" name="billing_same_as_shipping" value="1" <?= $values['billing_same_as_shipping'] ? 'checked' : '' ?>> <?= h(t('site.addresses.same_as_shipping')) ?></label>
                         </div>
                         <div class="grid grid--2">
                             <div class="field">
-                                <label for="billing_country">Pays (si different)</label>
+                                <label for="billing_country"><?= h(t('site.checkout.country_if_diff')) ?></label>
                                 <select class="form-control" id="billing_country" name="billing_country">
                                     <?php foreach ($countries as $code => $label): ?>
                                         <option value="<?= h($code) ?>" <?= $values['billing_country'] === $code ? 'selected' : '' ?>><?= h($label) ?></option>
@@ -487,74 +485,74 @@ require __DIR__ . '/layout_top.php';
                                 </select>
                             </div>
                             <div class="field">
-                                <label for="billing_line1">Adresse</label>
+                                <label for="billing_line1"><?= h(t('site.addresses.line1')) ?></label>
                                 <input class="form-control" id="billing_line1" name="billing_line1" type="text" value="<?= h($values['billing_line1']) ?>">
                             </div>
                             <div class="field">
-                                <label for="billing_line2">Complement</label>
+                                <label for="billing_line2"><?= h(t('site.checkout.line2')) ?></label>
                                 <input class="form-control" id="billing_line2" name="billing_line2" type="text" value="<?= h($values['billing_line2']) ?>">
                             </div>
                             <div class="field">
-                                <label for="billing_city">Ville</label>
+                                <label for="billing_city"><?= h(t('site.addresses.city')) ?></label>
                                 <input class="form-control" id="billing_city" name="billing_city" type="text" value="<?= h($values['billing_city']) ?>">
                             </div>
                             <div class="field">
-                                <label for="billing_region">Region/Etat</label>
+                                <label for="billing_region"><?= h(t('site.checkout.region')) ?></label>
                                 <input class="form-control" id="billing_region" name="billing_region" type="text" value="<?= h($values['billing_region']) ?>">
                             </div>
                             <div class="field">
-                                <label for="billing_postal_code">Code postal</label>
+                                <label for="billing_postal_code"><?= h(t('site.addresses.postal_code')) ?></label>
                                 <input class="form-control" id="billing_postal_code" name="billing_postal_code" type="text" value="<?= h($values['billing_postal_code']) ?>">
                             </div>
                         </div>
                     </fieldset>
 
                     <fieldset class="form-section">
-                        <legend><strong>3. Options de livraison</strong></legend>
+                        <legend><strong><?= h(t('site.checkout.s3')) ?></strong></legend>
                         <div class="grid grid--2">
                             <div class="field">
-                                <label for="shipping_method">Methode</label>
+                                <label for="shipping_method"><?= h(t('site.checkout.method')) ?></label>
                                 <select class="form-control" id="shipping_method" name="shipping_method" required>
                                     <?php foreach ($shippingMethods as $code => $m): ?>
                                         <option value="<?= h($code) ?>" <?= $values['shipping_method'] === $code ? 'selected' : '' ?>>
-                                            <?= h($m['label']) ?> (<?= h((string)$m['days_min']) ?>–<?= h((string)$m['days_max']) ?> days)
+                                            <?= h($m['label']) ?> (<?= h(t('site.checkout.days_range', ['min' => (string)$m['days_min'], 'max' => (string)$m['days_max']])) ?>)
                                         </option>
                                     <?php endforeach; ?>
                                 </select>
                             </div>
                             <div class="field">
-                                <label for="payment_method">Paiement</label>
+                                <label for="payment_method"><?= h(t('site.checkout.payment')) ?></label>
                                 <select class="form-control" id="payment_method" name="payment_method" required>
-                                    <option value="card" <?= $values['payment_method'] === 'card' ? 'selected' : '' ?>>Carte<?= $stripeActive ? ' (Stripe)' : '' ?></option>
-                                    <option value="wallet" <?= $values['payment_method'] === 'wallet' ? 'selected' : '' ?>>Wallet<?= $stripeActive ? ' (Stripe)' : '' ?></option>
-                                    <option value="bank_transfer" <?= $values['payment_method'] === 'bank_transfer' ? 'selected' : '' ?>>Virement bancaire</option>
+                                    <option value="card" <?= $values['payment_method'] === 'card' ? 'selected' : '' ?>><?= h(t('site.checkout.card')) ?><?= $stripeActive ? ' (Stripe)' : '' ?></option>
+                                    <option value="wallet" <?= $values['payment_method'] === 'wallet' ? 'selected' : '' ?>><?= h(t('site.checkout.wallet')) ?><?= $stripeActive ? ' (Stripe)' : '' ?></option>
+                                    <option value="bank_transfer" <?= $values['payment_method'] === 'bank_transfer' ? 'selected' : '' ?>><?= h(t('site.checkout.bank_transfer')) ?></option>
                                 </select>
                             </div>
                             <?php if ($stripeActive): ?>
                                 <div class="field">
-                                    <p class="form-help">Le paiement carte/wallet est securise via Stripe Checkout (redirection).</p>
+                                    <p class="form-help"><?= h(t('site.checkout.stripe_help')) ?></p>
                                 </div>
                             <?php else: ?>
                             <div class="field">
-                                <label for="card_last4">Carte: 4 derniers chiffres (si carte)</label>
+                                <label for="card_last4"><?= h(t('site.checkout.card_last4')) ?></label>
                                 <input class="form-control form-control--sm" id="card_last4" name="card_last4" type="text" inputmode="numeric" maxlength="4" value="<?= h($values['card_last4']) ?>" placeholder="1234">
-                                <div class="form-help">Astuce: entrez "0000" pour simuler un refus.</div>
+                                <div class="form-help"><?= h(t('site.checkout.card_tip')) ?></div>
                             </div>
                             <?php endif; ?>
                         </div>
                     </fieldset>
 
                     <fieldset class="form-section">
-                        <legend><strong>4. Legal et conformite</strong></legend>
+                        <legend><strong><?= h(t('site.checkout.s4')) ?></strong></legend>
                         <div class="field field--checkbox">
-                            <label><input type="checkbox" name="accept_terms" value="1" <?= $values['accept_terms'] ? 'checked' : '' ?>> J'accepte les conditions generales de vente</label>
-                            <label><input type="checkbox" name="accept_privacy" value="1" <?= $values['accept_privacy'] ? 'checked' : '' ?>> J'ai pris connaissance de la politique de confidentialite</label>
+                            <label><input type="checkbox" name="accept_terms" value="1" <?= $values['accept_terms'] ? 'checked' : '' ?>> <?= h(t('site.checkout.accept_terms')) ?></label>
+                            <label><input type="checkbox" name="accept_privacy" value="1" <?= $values['accept_privacy'] ? 'checked' : '' ?>> <?= h(t('site.checkout.accept_privacy')) ?></label>
                         </div>
                     </fieldset>
 
                     <div class="actions">
-                        <button type="submit" class="btn btn--primary">Confirmer et payer</button>
-                        <a class="btn btn--secondary" href="cart.php">Retour au panier</a>
+                        <button type="submit" class="btn btn--primary"><?= h(t('site.checkout.confirm')) ?></button>
+                        <a class="btn btn--secondary" href="cart.php"><?= h(t('site.checkout.back_cart')) ?></a>
                     </div>
                 </form>
             </div>

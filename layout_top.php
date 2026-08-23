@@ -56,6 +56,7 @@ $navCurrent = static function (bool $active): string {
     <link rel="stylesheet" href="<?= h(app_url('style/pages.css')) ?>">
     <link rel="stylesheet" href="<?= h(app_url('styles/components.css')) ?>">
     <link rel="stylesheet" href="<?= h(app_url('styles/responsive.css')) ?>">
+    <link rel="stylesheet" href="<?= h(app_url('styles/refresh.css')) ?>">
     <!-- Non-render-blocking icons (brief FOUC acceptable vs blocking main thread on mobile) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"></noscript>

@@ -19,7 +19,7 @@ require_csrf();
 if (!auth_is_logged_in()) {
     http_response_code(401);
     header('Content-Type: application/json; charset=utf-8');
-    echo json_encode(['ok' => false, 'error' => 'Connexion requise pour modifier le panier.']);
+    echo json_encode(['ok' => false, 'error' => t('site.cart.login_required')]);
     exit;
 }
 
@@ -41,7 +41,7 @@ foreach ($items as $i => $it) {
 
     $p = catalog_product_by_id($id);
     if (!$p) {
-        $errors[] = "Produit inconnu: {$id}";
+        $errors[] = t('site.cart.unknown_product', ['id' => $id]);
         continue;
     }
 

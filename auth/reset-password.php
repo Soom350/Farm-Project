@@ -25,16 +25,16 @@ if (is_post()) {
     }
 }
 
-$pageTitle = 'Réinitialiser le mot de passe | Timbuktu Farming';
-$pageDescription = 'Réinitialisation mot de passe.';
+$pageTitle = t('site.auth.reset.title') . ' | Timbuktu Farming';
+$pageDescription = t('site.auth.reset.lead');
 require __DIR__ . '/../layout_top.php';
 ?>
 
 <section class="services" aria-labelledby="rp-title">
     <header class="services__header" data-reveal style="--reveal-delay: 0ms;">
-        <p class="services__eyebrow">Compte</p>
-        <h1 class="services__title" id="rp-title">Réinitialiser le mot de passe</h1>
-        <p class="services__lead">Lien à usage unique.</p>
+        <p class="services__eyebrow"><?= h(t('site.auth.eyebrow')) ?></p>
+        <h1 class="services__title" id="rp-title"><?= h(t('site.auth.reset.title')) ?></h1>
+        <p class="services__lead"><?= h(t('site.auth.reset.lead')) ?></p>
     </header>
 
     <div class="services__grid services__grid--single">
@@ -42,16 +42,16 @@ require __DIR__ . '/../layout_top.php';
             <div class="service-card__body">
                 <?php if ($done): ?>
                     <div class="alert">
-                        <div class="alert__title">Succès</div>
-                        <div>Mot de passe mis à jour.</div>
+                        <div class="alert__title"><?= h(t('site.common.success')) ?></div>
+                        <div><?= h(t('site.auth.reset.done')) ?></div>
                     </div>
                     <div class="actions mt-2">
-                        <a class="btn btn--primary" href="login.php">Se connecter</a>
+                        <a class="btn btn--primary" href="login.php"><?= h(t('site.auth.login.submit')) ?></a>
                     </div>
                 <?php else: ?>
                     <?php if ($errors): ?>
                         <div class="alert alert--error" role="alert">
-                            <div class="alert__title">Erreur</div>
+                            <div class="alert__title"><?= h(t('site.common.error')) ?></div>
                             <ul class="alert__list">
                                 <?php foreach ($errors as $e): ?>
                                     <li><?= h((string)$e) ?></li>
@@ -66,19 +66,19 @@ require __DIR__ . '/../layout_top.php';
 
                         <div class="grid grid--2">
                             <div class="field">
-                                <label for="password">Nouveau mot de passe</label>
+                                <label for="password"><?= h(t('site.auth.reset.new_password')) ?></label>
                                 <input class="form-control" id="password" name="password" type="password" autocomplete="new-password" required>
-                                <div class="form-help">12+ caractères, majuscule, minuscule, chiffre, spécial.</div>
+                                <div class="form-help"><?= h(t('site.auth.password_help')) ?></div>
                             </div>
                             <div class="field">
-                                <label for="password_confirm">Confirmer</label>
+                                <label for="password_confirm"><?= h(t('site.auth.password_confirm')) ?></label>
                                 <input class="form-control" id="password_confirm" name="password_confirm" type="password" autocomplete="new-password" required>
                             </div>
                         </div>
 
                         <div class="actions">
-                            <button class="btn btn--primary" type="submit">Mettre à jour</button>
-                            <a class="btn btn--secondary" href="login.php">Annuler</a>
+                            <button class="btn btn--primary" type="submit"><?= h(t('site.auth.reset.submit')) ?></button>
+                            <a class="btn btn--secondary" href="login.php"><?= h(t('site.auth.reset.cancel')) ?></a>
                         </div>
                     </form>
                 <?php endif; ?>

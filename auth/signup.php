@@ -58,16 +58,16 @@ if (is_post()) {
     }
 }
 
-$pageTitle = 'Créer un compte | Timbuktu Farming';
-$pageDescription = 'Inscription sécurisée + vérification email obligatoire avant achat.';
+$pageTitle = t('site.auth.signup.title') . ' | Timbuktu Farming';
+$pageDescription = t('site.auth.signup.lead');
 require __DIR__ . '/../layout_top.php';
 ?>
 
 <section class="services" aria-labelledby="signup-page-title">
     <header class="services__header" data-reveal style="--reveal-delay: 0ms;">
-        <p class="services__eyebrow">Compte</p>
-        <h1 class="services__title" id="signup-page-title">Créer un compte</h1>
-        <p class="services__lead">Vérification email requise avant le premier achat.</p>
+        <p class="services__eyebrow"><?= h(t('site.auth.eyebrow')) ?></p>
+        <h1 class="services__title" id="signup-page-title"><?= h(t('site.auth.signup.title')) ?></h1>
+        <p class="services__lead"><?= h(t('site.auth.signup.lead')) ?></p>
     </header>
 
     <div class="services__grid services__grid--single">
@@ -75,7 +75,7 @@ require __DIR__ . '/../layout_top.php';
             <div class="service-card__body">
                 <?php if ($errors): ?>
                     <div class="alert alert--error" role="alert">
-                        <div class="alert__title">Erreur</div>
+                        <div class="alert__title"><?= h(t('site.common.error')) ?></div>
                         <ul class="alert__list">
                             <?php foreach ($errors as $e): ?>
                                 <li><?= h((string)$e) ?></li>
@@ -90,38 +90,38 @@ require __DIR__ . '/../layout_top.php';
 
                     <div class="grid grid--2">
                         <div class="field">
-                            <label for="full_name">Nom complet</label>
+                            <label for="full_name"><?= h(t('site.auth.signup.full_name')) ?></label>
                             <input class="form-control" id="full_name" name="full_name" type="text" value="<?= h($values['full_name']) ?>" autocomplete="name" required>
                         </div>
                         <div class="field">
-                            <label for="email">Email</label>
+                            <label for="email"><?= h(t('site.auth.email')) ?></label>
                             <input class="form-control" id="email" name="email" type="email" value="<?= h($values['email']) ?>" autocomplete="email" required>
                         </div>
                         <div class="field">
-                            <label for="phone">Téléphone</label>
+                            <label for="phone"><?= h(t('site.auth.signup.phone')) ?></label>
                             <input class="form-control" id="phone" name="phone" type="tel" value="<?= h($values['phone']) ?>" autocomplete="tel" required>
                         </div>
                         <div class="field">
-                            <label for="company_name">Société (optionnel)</label>
+                            <label for="company_name"><?= h(t('site.auth.signup.company')) ?></label>
                             <input class="form-control" id="company_name" name="company_name" type="text" value="<?= h($values['company_name']) ?>">
                         </div>
                     </div>
 
                     <div class="grid grid--2">
                         <div class="field">
-                            <label for="password">Mot de passe</label>
+                            <label for="password"><?= h(t('site.auth.password')) ?></label>
                             <input class="form-control" id="password" name="password" type="password" autocomplete="new-password" required>
-                            <div class="form-help">12+ caractères, majuscule, minuscule, chiffre, spécial.</div>
+                            <div class="form-help"><?= h(t('site.auth.password_help')) ?></div>
                         </div>
                         <div class="field">
-                            <label for="password_confirm">Confirmer</label>
+                            <label for="password_confirm"><?= h(t('site.auth.password_confirm')) ?></label>
                             <input class="form-control" id="password_confirm" name="password_confirm" type="password" autocomplete="new-password" required>
                         </div>
                     </div>
 
                     <div class="actions">
-                        <button class="btn btn--primary" type="submit">Créer le compte</button>
-                        <a class="btn btn--secondary" href="<?= h(url_with_params('login.php', ['next' => $next])) ?>">J’ai déjà un compte</a>
+                        <button class="btn btn--primary" type="submit"><?= h(t('site.auth.signup.submit')) ?></button>
+                        <a class="btn btn--secondary" href="<?= h(url_with_params('login.php', ['next' => $next])) ?>"><?= h(t('site.auth.signup.have_account')) ?></a>
                     </div>
                 </form>
             </div>

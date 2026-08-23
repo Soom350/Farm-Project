@@ -11,28 +11,28 @@ auth_require_login('account.php');
 $u = auth_user();
 $order = ($u && $orderRef !== '') ? order_get_for_user_by_ref((int)$u['id'], $orderRef) : null;
 
-$pageTitle = 'Suivi commande | Timbuktu Farming';
-$pageDescription = 'Statut commande, événements, et tracking.';
+$pageTitle = t('site.status.title') . ' | Timbuktu Farming';
+$pageDescription = t('site.status.lead');
 require __DIR__ . '/layout_top.php';
 ?>
 
 <section class="services" aria-labelledby="status-title">
     <header class="services__header" data-reveal style="--reveal-delay: 0ms;">
-        <p class="services__eyebrow">Suivi</p>
-        <h1 class="services__title" id="status-title">Suivi de commande</h1>
-        <p class="services__lead">Consultez le statut, les evenements et les informations de suivi.</p>
+        <p class="services__eyebrow"><?= h(t('site.status.eyebrow')) ?></p>
+        <h1 class="services__title" id="status-title"><?= h(t('site.status.title')) ?></h1>
+        <p class="services__lead"><?= h(t('site.status.lead')) ?></p>
     </header>
 
     <div class="services__grid services__grid--single">
         <article class="service-card">
             <div class="service-card__body">
-                <h2 class="service-card__title">Rechercher une commande</h2>
+                <h2 class="service-card__title"><?= h(t('site.status.search')) ?></h2>
                 <form method="get" action="order-status.php" class="actions actions--end">
                     <div class="field">
-                        <label for="order">Reference</label>
+                        <label for="order"><?= h(t('site.common.reference')) ?></label>
                         <input class="form-control form-control--sm" id="order" name="order" type="text" value="<?= h($orderRef) ?>" placeholder="TF-...." required>
                     </div>
-                    <button class="btn btn--primary" type="submit">Afficher</button>
+                    <button class="btn btn--primary" type="submit"><?= h(t('site.status.show')) ?></button>
                 </form>
             </div>
         </article>
@@ -40,8 +40,8 @@ require __DIR__ . '/layout_top.php';
         <?php if (!$order && $orderRef !== ''): ?>
             <article class="service-card">
                 <div class="service-card__body">
-                    <h2 class="service-card__title">Commande introuvable</h2>
-                    <p class="service-card__text">Aucune commande trouvee pour <?= h($orderRef) ?> dans votre compte.</p>
+                    <h2 class="service-card__title"><?= h(t('site.order.not_found')) ?></h2>
+                    <p class="service-card__text"><?= h(t('site.order.not_found_msg', ['ref' => $orderRef])) ?></p>
                 </div>
             </article>
         <?php endif; ?>
@@ -49,35 +49,33 @@ require __DIR__ . '/layout_top.php';
         <?php if ($order): ?>
             <article class="service-card">
                 <div class="service-card__body">
-                    <h2 class="service-card__title">Statut</h2>
+                    <h2 class="service-card__title"><?= h(t('site.common.status')) ?></h2>
                     <p class="service-card__text">
-                        <strong>Reference:</strong> <?= h((string)$order['order_ref']) ?><br>
-                        <strong>Statut:</strong> <?= h((string)$order['status']) ?><br>
-                        <strong>Creee le:</strong> <?= h((string)$order['created_at']) ?>
+                        <strong><?= h(t('site.common.reference')) ?>:</strong> <?= h((string)$order['order_ref']) ?><br>
+                        <strong><?= h(t('site.common.status')) ?>:</strong> <?= h(order_status_label((string)$order['status'])) ?><br>
+                        <strong><?= h(t('site.status.created_at')) ?>:</strong> <?= h((string)$order['created_at']) ?>
                     </p>
                     <p class="service-card__text">
-                        <strong>Suivi:</strong>
-                        indisponible (demo)
+                        <strong><?= h(t('site.status.tracking')) ?>:</strong>
+                        <?= h(t('site.status.tracking_unavailable')) ?>
                     </p>
                     <div class="actions">
-                        <a class="btn btn--secondary" href="<?= h(url_with_params('order.php', ['order' => (string)$order['order_ref']])) ?>">Details</a>
+                        <a class="btn btn--secondary" href="<?= h(url_with_params('order.php', ['order' => (string)$order['order_ref']])) ?>"><?= h(t('site.products.details')) ?></a>
                     </div>
                 </div>
             </article>
 
             <article class="service-card">
                 <div class="service-card__body">
-                    <h2 class="service-card__title">Evenements</h2>
-                    <p class="service-card__text">A connecter a un systeme transport + webhooks en production.</p>
+                    <h2 class="service-card__title"><?= h(t('site.status.events')) ?></h2>
+                    <p class="service-card__text"><?= h(t('site.status.events_text')) ?></p>
                 </div>
             </article>
 
             <article class="service-card">
                 <div class="service-card__body">
-                    <h2 class="service-card__title">Support</h2>
-                    <p class="service-card__text">
-                        Pour toute question: info@timbuktufarming.com — mentionnez votre reference commande.
-                    </p>
+                    <h2 class="service-card__title"><?= h(t('site.common.support')) ?></h2>
+                    <p class="service-card__text"><?= h(t('site.status.support_text')) ?></p>
                 </div>
             </article>
         <?php endif; ?>
@@ -85,4 +83,3 @@ require __DIR__ . '/layout_top.php';
 </section>
 
 <?php require __DIR__ . '/layout_bottom.php'; ?>
-

@@ -41,16 +41,16 @@ $verifyLink = (string)($_SESSION['_last_verify_link'] ?? '');
 $mailMode = (string)($_SESSION['_last_mail_mode'] ?? '');
 $showDevLink = $verifyLink !== '' && ($mailMode === 'log' || !mail_is_smtp_configured());
 
-$pageTitle = 'Vérification requise | Timbuktu Farming';
-$pageDescription = 'Vérification email requise avant achat.';
+$pageTitle = t('site.auth.verify_required.title') . ' | Timbuktu Farming';
+$pageDescription = t('site.auth.verify_required.lead');
 require __DIR__ . '/../layout_top.php';
 ?>
 
 <section class="services" aria-labelledby="verify-required-title">
     <header class="services__header" data-reveal style="--reveal-delay: 0ms;">
-        <p class="services__eyebrow">Compte</p>
-        <h1 class="services__title" id="verify-required-title">Vérification email requise</h1>
-        <p class="services__lead">Avant tout achat, votre adresse email doit être vérifiée.</p>
+        <p class="services__eyebrow"><?= h(t('site.auth.eyebrow')) ?></p>
+        <h1 class="services__title" id="verify-required-title"><?= h(t('site.auth.verify_required.title')) ?></h1>
+        <p class="services__lead"><?= h(t('site.auth.verify_required.lead')) ?></p>
     </header>
 
     <div class="services__grid services__grid--single">
@@ -58,20 +58,20 @@ require __DIR__ . '/../layout_top.php';
             <div class="service-card__body">
                 <?php if ($info): ?>
                     <div class="alert">
-                        <div class="alert__title">Information</div>
+                        <div class="alert__title"><?= h(t('site.common.info')) ?></div>
                         <div><?= h($info) ?></div>
                     </div>
                 <?php endif; ?>
 
                 <p class="service-card__text">
-                    Connecté en tant que <strong><?= h((string)$u['email']) ?></strong>.
+                    <?= h(t('site.auth.verify_required.logged_as')) ?> <strong><?= h((string)$u['email']) ?></strong>.
                 </p>
 
                 <?php if ($showDevLink): ?>
                     <div class="alert">
-                        <div class="alert__title">Lien de vérification</div>
+                        <div class="alert__title"><?= h(t('site.auth.verify_required.link_title')) ?></div>
                         <div>
-                            <p>Aucun SMTP n’est configuré pour l’instant. Cliquez ici pour vérifier votre email :</p>
+                            <p><?= h(t('site.auth.verify_required.no_smtp')) ?></p>
                             <p><a href="<?= h($verifyLink) ?>"><?= h($verifyLink) ?></a></p>
                         </div>
                     </div>
@@ -80,12 +80,12 @@ require __DIR__ . '/../layout_top.php';
                 <form method="post" action="<?= h(url_with_params('verify-required.php', ['next' => $next])) ?>" class="actions">
                     <input type="hidden" name="_csrf" value="<?= h(csrf_token()) ?>">
                     <input type="hidden" name="next" value="<?= h($next) ?>">
-                    <button class="btn btn--primary" type="submit">Renvoyer l’email de vérification</button>
-                    <a class="btn btn--secondary" href="../account.php">Aller au compte</a>
+                    <button class="btn btn--primary" type="submit"><?= h(t('site.auth.verify_required.resend')) ?></button>
+                    <a class="btn btn--secondary" href="../account.php"><?= h(t('site.auth.verify_required.account')) ?></a>
                 </form>
 
                 <p class="service-card__text mt-2">
-                    Après vérification, vous serez redirigé vers: <strong><?= h($next) ?></strong>
+                    <?= h(t('site.auth.verify_required.redirect')) ?> <strong><?= h($next) ?></strong>
                 </p>
             </div>
         </article>

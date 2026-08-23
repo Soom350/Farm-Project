@@ -9,14 +9,14 @@ $post = $slug !== '' ? blog_post_by_slug($slug) : null;
 
 if (!$post) {
     http_response_code(404);
-    $pageTitle = 'Article introuvable | Timbuktu Farming';
+    $pageTitle = t('site.blog.not_found') . ' | Timbuktu Farming';
     require __DIR__ . '/layout_top.php';
     ?>
     <section class="services">
         <article class="service-card">
             <div class="service-card__body">
-                <h1 class="service-card__title">Article introuvable</h1>
-                <a class="btn btn--primary" href="<?= h(app_url('blog.php')) ?>">Retour au blog</a>
+                <h1 class="service-card__title"><?= h(t('site.blog.not_found')) ?></h1>
+                <a class="btn btn--primary" href="<?= h(app_url('blog.php')) ?>"><?= h(t('site.blog.back')) ?></a>
             </div>
         </article>
     </section>
@@ -27,14 +27,14 @@ if (!$post) {
 
 $videoHtml = blog_video_embed_html((string)($post['video_url'] ?? ''));
 
-$pageTitle = (string)$post['title'] . ' | Blog';
+$pageTitle = (string)$post['title'] . ' | ' . t('nav.blog');
 $pageDescription = (string)($post['excerpt'] ?? '');
 require __DIR__ . '/layout_top.php';
 ?>
 
 <section class="services" aria-labelledby="blog-post-title">
     <header class="services__header">
-        <p class="services__eyebrow">Blog</p>
+        <p class="services__eyebrow"><?= h(t('nav.blog')) ?></p>
         <h1 class="services__title" id="blog-post-title"><?= h((string)$post['title']) ?></h1>
         <p class="services__lead"><?= h((string)$post['excerpt']) ?></p>
     </header>
@@ -47,7 +47,7 @@ require __DIR__ . '/layout_top.php';
         <?php endif; ?>
 
         <div class="blog-post-preview__meta">
-            <?= h((string)($post['author'] ?? 'Admin')) ?> · <?= h(blog_format_date((string)($post['published_at'] ?? ''))) ?> · <?= h((string)($post['read_minutes'] ?? 1)) ?> min
+            <?= h((string)($post['author'] ?? 'Admin')) ?> · <?= h(blog_format_date((string)($post['published_at'] ?? ''))) ?> · <?= h(t('site.blog.min_read', ['min' => (string)($post['read_minutes'] ?? 1)])) ?>
         </div>
 
         <div class="blog-post-preview__content">
@@ -56,7 +56,7 @@ require __DIR__ . '/layout_top.php';
     </article>
 
     <div class="actions mt-3">
-        <a class="btn btn--secondary" href="<?= h(app_url('blog.php')) ?>">Retour au blog</a>
+        <a class="btn btn--secondary" href="<?= h(app_url('blog.php')) ?>"><?= h(t('site.blog.back')) ?></a>
     </div>
 </section>
 

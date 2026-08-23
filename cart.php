@@ -31,8 +31,8 @@ if (!app_frontend_only() && is_post()) {
     }
 }
 
-$pageTitle = 'Panier | Timbuktu Farming';
-$pageDescription = 'Contenu du panier, quantites et total avant paiement.';
+$pageTitle = t('site.cart.title') . ' | Timbuktu Farming';
+$pageDescription = t('site.cart_page.lead');
 $totals = cart_totals();
 
 require __DIR__ . '/layout_top.php';
@@ -40,19 +40,19 @@ require __DIR__ . '/layout_top.php';
 
 <section class="services" aria-labelledby="cart-title">
     <header class="services__header" data-reveal style="--reveal-delay: 0ms;">
-        <p class="services__eyebrow">Panier</p>
-        <h1 class="services__title" id="cart-title">Panier</h1>
-        <p class="services__lead">Verifiez les quantites, la disponibilite et le total avant paiement.</p>
+        <p class="services__eyebrow"><?= h(t('site.cart.title')) ?></p>
+        <h1 class="services__title" id="cart-title"><?= h(t('site.cart.title')) ?></h1>
+        <p class="services__lead"><?= h(t('site.cart_page.lead')) ?></p>
     </header>
 
     <div class="services__grid services__grid--single">
         <article class="service-card">
             <div class="service-card__body">
-                <h2 class="service-card__title">Articles</h2>
+                <h2 class="service-card__title"><?= h(t('site.cart_page.items')) ?></h2>
 
                 <?php if (!count($totals['items'])): ?>
-                    <p class="service-card__text">Votre panier est vide.</p>
-                    <a class="btn btn--primary" href="products.php">Voir les produits</a>
+                    <p class="service-card__text"><?= h(t('site.cart.empty')) ?></p>
+                    <a class="btn btn--primary" href="products.php"><?= h(t('site.cart_page.browse')) ?></a>
                 <?php else: ?>
                     <div class="stack stack--sm">
                         <?php foreach ($totals['items'] as $it): ?>
@@ -61,9 +61,9 @@ require __DIR__ . '/layout_top.php';
                                 <div class="service-card__body">
                                     <h3 class="service-card__title"><?= h($p['name']) ?></h3>
                                     <p class="service-card__text">
-                                        <strong>SKU:</strong> <?= h($p['sku']) ?><br>
-                                        <strong>Prix:</strong> <?= h(money((float)$p['price'], (string)$p['currency'])) ?><?= $p['unit'] ? ' / ' . h((string)$p['unit']) : '' ?><br>
-                                        <strong>Disponibilite:</strong> <?= h($p['availability']) ?>
+                                        <strong><?= h(t('site.products.sku')) ?>:</strong> <?= h($p['sku']) ?><br>
+                                        <strong><?= h(t('site.products.price')) ?>:</strong> <?= h(money((float)$p['price'], (string)$p['currency'])) ?><?= $p['unit'] ? ' / ' . h((string)$p['unit']) : '' ?><br>
+                                        <strong><?= h(t('site.products.availability')) ?>:</strong> <?= h(availability_label((string)$p['availability'])) ?>
                                     </p>
                                     <div class="actions actions--end">
                                         <form method="post" action="cart.php" class="actions actions--end form-inline">
@@ -71,24 +71,24 @@ require __DIR__ . '/layout_top.php';
                                             <input type="hidden" name="action" value="update">
                                             <input type="hidden" name="sku" value="<?= h($p['sku']) ?>">
                                             <div class="field">
-                                                <label for="qty-<?= h($p['sku']) ?>">Quantite</label>
+                                                <label for="qty-<?= h($p['sku']) ?>"><?= h(t('site.cart.qty')) ?></label>
                                                 <input class="form-control form-control--sm" id="qty-<?= h($p['sku']) ?>" name="qty" type="number" min="0" value="<?= h((string)$it['qty']) ?>" inputmode="numeric">
                                             </div>
-                                            <button class="btn btn--primary" type="submit">Mettre a jour</button>
+                                            <button class="btn btn--primary" type="submit"><?= h(t('site.cart_page.update')) ?></button>
                                         </form>
 
                                         <form method="post" action="cart.php" class="form-inline">
                                             <input type="hidden" name="_csrf" value="<?= h(csrf_token()) ?>">
                                             <input type="hidden" name="action" value="remove">
                                             <input type="hidden" name="sku" value="<?= h($p['sku']) ?>">
-                                            <button class="btn btn--secondary" type="submit">Retirer</button>
+                                            <button class="btn btn--secondary" type="submit"><?= h(t('site.cart_page.remove')) ?></button>
                                         </form>
 
-                                        <a class="btn btn--secondary" href="<?= h(url_with_params('product.php', ['sku' => $p['sku']])) ?>">Details</a>
+                                        <a class="btn btn--secondary" href="<?= h(url_with_params('product.php', ['sku' => $p['sku']])) ?>"><?= h(t('site.products.details')) ?></a>
                                     </div>
 
                                     <p class="service-card__text mt-2">
-                                        <strong>Total ligne:</strong> <?= h(money((float)$it['line_total'], (string)$p['currency'])) ?>
+                                        <strong><?= h(t('site.cart_page.line_total')) ?>:</strong> <?= h(money((float)$it['line_total'], (string)$p['currency'])) ?>
                                     </p>
                                 </div>
                             </article>
@@ -97,17 +97,17 @@ require __DIR__ . '/layout_top.php';
 
                     <div class="actions mt-3">
                         <div class="cart-total">
-                            <span><strong>Sous-total</strong></span>
+                            <span><strong><?= h(t('site.cart_page.subtotal')) ?></strong></span>
                             <strong><?= h(money((float)$totals['subtotal'])) ?></strong>
                         </div>
 
                         <form method="post" action="cart.php" class="form-inline">
                             <input type="hidden" name="_csrf" value="<?= h(csrf_token()) ?>">
                             <input type="hidden" name="action" value="clear">
-                            <button class="btn btn--danger" type="submit">Vider le panier</button>
+                            <button class="btn btn--danger" type="submit"><?= h(t('site.cart_page.clear')) ?></button>
                         </form>
 
-                        <a class="btn btn--primary" href="checkout.php">Continuer vers le paiement</a>
+                        <a class="btn btn--primary" href="checkout.php"><?= h(t('site.cart_page.checkout')) ?></a>
                     </div>
                 <?php endif; ?>
             </div>

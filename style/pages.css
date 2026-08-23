@@ -53,6 +53,19 @@ body#top.page--home main.page-main[data-page="home"]{
     background: linear-gradient(180deg, rgb(var(--color-primary-light-rgb) / 0.04) 0%, transparent 18%);
 }
 
+/* Le fond parallax sticky ne doit pas recouvrir blog, contact ni footer */
+body#top .home-parallax {
+    z-index: 0;
+}
+
+body#top .blogs--wix,
+body#top .contact-strip,
+body#top footer.site-footer {
+    position: relative;
+    z-index: 2;
+    isolation: isolate;
+}
+
 /* -----------------------------------------------------------------------------
    Catalogue & fiches produit
    ----------------------------------------------------------------------------- */

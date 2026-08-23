@@ -25,20 +25,20 @@ if (is_post()) {
             }
             redirect($next);
         }
-        $errors = (array)($res['errors'] ?? ['Connexion impossible.']);
+        $errors = (array)($res['errors'] ?? [t('site.auth.login.failed')]);
     }
 }
 
-$pageTitle = 'Connexion | Timbuktu Farming';
-$pageDescription = 'Connexion sécurisée. Compte requis pour acheter.';
+$pageTitle = t('site.auth.login.title') . ' | Timbuktu Farming';
+$pageDescription = t('site.auth.login.lead');
 require __DIR__ . '/../layout_top.php';
 ?>
 
 <section class="services" aria-labelledby="login-page-title">
     <header class="services__header" data-reveal style="--reveal-delay: 0ms;">
-        <p class="services__eyebrow">Compte</p>
-        <h1 class="services__title" id="login-page-title">Connexion</h1>
-        <p class="services__lead">Les achats nécessitent un compte.</p>
+        <p class="services__eyebrow"><?= h(t('site.auth.eyebrow')) ?></p>
+        <h1 class="services__title" id="login-page-title"><?= h(t('site.auth.login.title')) ?></h1>
+        <p class="services__lead"><?= h(t('site.auth.login.lead')) ?></p>
     </header>
 
     <div class="services__grid services__grid--single">
@@ -46,7 +46,7 @@ require __DIR__ . '/../layout_top.php';
             <div class="service-card__body">
                 <?php if ($errors): ?>
                     <div class="alert alert--error" role="alert">
-                        <div class="alert__title">Erreur</div>
+                        <div class="alert__title"><?= h(t('site.common.error')) ?></div>
                         <ul class="alert__list">
                             <?php foreach ($errors as $e): ?>
                                 <li><?= h((string)$e) ?></li>
@@ -61,19 +61,19 @@ require __DIR__ . '/../layout_top.php';
 
                     <div class="grid grid--2">
                         <div class="field">
-                            <label for="email">Email</label>
+                            <label for="email"><?= h(t('site.auth.email')) ?></label>
                             <input class="form-control" id="email" name="email" type="email" autocomplete="email" value="<?= h($email) ?>" required>
                         </div>
                         <div class="field">
-                            <label for="password">Mot de passe</label>
+                            <label for="password"><?= h(t('site.auth.password')) ?></label>
                             <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
                         </div>
                     </div>
 
                     <div class="actions">
-                        <button class="btn btn--primary" type="submit">Se connecter</button>
-                        <a class="btn btn--secondary" href="<?= h(url_with_params('signup.php', ['next' => $next])) ?>">Créer un compte</a>
-                        <a class="btn btn--secondary" href="<?= h(url_with_params('forgot-password.php', ['next' => $next])) ?>">Mot de passe oublié</a>
+                        <button class="btn btn--primary" type="submit"><?= h(t('site.auth.login.submit')) ?></button>
+                        <a class="btn btn--secondary" href="<?= h(url_with_params('signup.php', ['next' => $next])) ?>"><?= h(t('site.auth.login.signup')) ?></a>
+                        <a class="btn btn--secondary" href="<?= h(url_with_params('forgot-password.php', ['next' => $next])) ?>"><?= h(t('site.auth.login.forgot')) ?></a>
                     </div>
                 </form>
             </div>

@@ -68,11 +68,11 @@ function auth_require_verified_email(string $next): void
 function auth_password_policy_errors(string $password): array
 {
     $errors = [];
-    if (mb_strlen($password) < 12) $errors[] = 'Password: 12 characters minimum.';
-    if (!preg_match('/[A-Z]/', $password)) $errors[] = 'Password: at least 1 uppercase letter.';
-    if (!preg_match('/[a-z]/', $password)) $errors[] = 'Password: at least 1 lowercase letter.';
-    if (!preg_match('/[0-9]/', $password)) $errors[] = 'Password: at least 1 number.';
-    if (!preg_match('/[^A-Za-z0-9]/', $password)) $errors[] = 'Password: at least 1 special character.';
+    if (mb_strlen($password) < 12) $errors[] = t('site.auth.err.password_length');
+    if (!preg_match('/[A-Z]/', $password)) $errors[] = t('site.auth.err.password_upper');
+    if (!preg_match('/[a-z]/', $password)) $errors[] = t('site.auth.err.password_lower');
+    if (!preg_match('/[0-9]/', $password)) $errors[] = t('site.auth.err.password_digit');
+    if (!preg_match('/[^A-Za-z0-9]/', $password)) $errors[] = t('site.auth.err.password_special');
     return $errors;
 }
 
@@ -116,7 +116,7 @@ function auth_log_attempt(?string $email, string $ip, bool $success): void
 function auth_create_user(array $data): array
 {
     if (app_frontend_only()) {
-        return ['ok' => false, 'errors' => ['Mode design: signup disabled (back to do).']];
+        return ['ok' => false, 'errors' => [t('site.auth.err.design_signup')]];
     }
 
     $email = auth_normalize_email((string)($data['email'] ?? ''));
@@ -131,9 +131,9 @@ function auth_create_user(array $data): array
     $shipPostal = trim((string)($data['shipping_postal_code'] ?? ($data['zip'] ?? '')));
 
     $errors = [];
-    if ($fullName === '') $errors[] = 'Full name required.';
-    if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] = 'Email valide requis.';
-    if ($phone === '') $errors[] = 'Phone required.';
+    if ($fullName === '') $errors[] = t('site.auth.err.full_name');
+    if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] = t('site.auth.err.email');
+    if ($phone === '') $errors[] = t('site.auth.err.phone');
 
     $errors = array_merge($errors, auth_password_policy_errors($password));
 
@@ -143,7 +143,7 @@ function auth_create_user(array $data): array
     $stmt = $pdo->prepare('SELECT id FROM users WHERE email = :email LIMIT 1');
     $stmt->execute([':email' => $email]);
     if ($stmt->fetch()) {
-        return ['ok' => false, 'errors' => ['This email is already used.']];
+        return ['ok' => false, 'errors' => [t('site.auth.err.email_used')]];
     }
 
     $now = gmdate('c');
@@ -187,14 +187,14 @@ function auth_create_user(array $data): array
 function auth_login(string $email, string $password, string $ip): array
 {
     if (app_frontend_only()) {
-        return ['ok' => false, 'errors' => ['Mode design: login disabled (back to do).']];
+        return ['ok' => false, 'errors' => [t('site.auth.err.design_login')]];
     }
 
     $email = auth_normalize_email($email);
     $password = (string)$password;
 
     if (auth_rate_limited($email, $ip)) {
-        return ['ok' => false, 'errors' => ['Too many attempts. Try again in a few minutes.']];
+        return ['ok' => false, 'errors' => [t('site.auth.err.too_many')]];
     }
 
     $stmt = db()->prepare('SELECT * FROM users WHERE email = :email LIMIT 1');
@@ -204,7 +204,7 @@ function auth_login(string $email, string $password, string $ip): array
     if (!is_array($u) || empty($u['password_hash']) || !password_verify($password, (string)$u['password_hash'])) {
         auth_log_attempt($email, $ip, false);
         // Message volontairement générique (anti-enum)
-        return ['ok' => false, 'errors' => ['Email or password incorrect.']];
+        return ['ok' => false, 'errors' => [t('site.auth.err.bad_credentials')]];
     }
 
     auth_log_attempt($email, $ip, true);
@@ -256,9 +256,9 @@ function auth_send_verification_email(int $userId): void
     $link = app_absolute_url(url_with_params('auth/verify.php', ['token' => $raw]));
     $_SESSION['_last_verify_link'] = $link;
     $name = trim((string)($u['full_name'] ?? ''));
-    $hello = $name !== '' ? "Bonjour {$name}," : 'Bonjour,';
-    $body = "{$hello}\n\nMerci de verifier votre adresse email en cliquant sur ce lien :\n{$link}\n\nCe lien expire dans 24h.\n\n— Timbuktu Farming";
-    $result = send_email((string)$u['email'], 'Verification de votre email', $body);
+    $hello = $name !== '' ? t('site.auth.mail.hello', ['name' => $name]) : t('site.auth.mail.hello_anon');
+    $body = $hello . "\n\n" . t('site.auth.mail.verify_body', ['link' => $link]);
+    $result = send_email((string)$u['email'], t('site.auth.mail.verify_subject'), $body);
     $_SESSION['_last_mail_mode'] = (string)($result['mode'] ?? 'log');
     $_SESSION['_last_mail_ok'] = !empty($result['ok']);
     $_SESSION['_last_mail_error'] = (string)($result['error'] ?? '');
@@ -267,11 +267,11 @@ function auth_send_verification_email(int $userId): void
 function auth_verify_email_with_token(string $rawToken): array
 {
     if (app_frontend_only()) {
-        return ['ok' => false, 'errors' => ['Mode design: email verification disabled (back to do).']];
+        return ['ok' => false, 'errors' => [t('site.auth.err.design_verify')]];
     }
 
     $rawToken = trim($rawToken);
-    if ($rawToken === '') return ['ok' => false, 'errors' => ['Invalid token.']];
+    if ($rawToken === '') return ['ok' => false, 'errors' => [t('site.auth.err.invalid_token')]];
 
     $hash = hash('sha256', $rawToken);
     $now = gmdate('c');
@@ -288,7 +288,7 @@ function auth_verify_email_with_token(string $rawToken): array
     $stmt->execute([':th' => $hash, ':now' => $now]);
     $tok = $stmt->fetch();
     if (!is_array($tok)) {
-        return ['ok' => false, 'errors' => ['Verification link invalid or expired.']];
+        return ['ok' => false, 'errors' => [t('site.auth.err.verify_link')]];
     }
 
     $userId = (int)$tok['user_id'];
@@ -305,7 +305,7 @@ function auth_verify_email_with_token(string $rawToken): array
         $pdo->commit();
     } catch (Throwable) {
         $pdo->rollBack();
-        return ['ok' => false, 'errors' => ['Error during verification.']];
+        return ['ok' => false, 'errors' => [t('site.auth.err.verify_error')]];
     }
 
     // Auto-login si l'utilisateur n'est pas connecté
@@ -343,18 +343,18 @@ function auth_request_password_reset(string $email): void
 
     $link = app_absolute_url(url_with_params('auth/reset-password.php', ['token' => $raw]));
     $_SESSION['_last_reset_link'] = $link;
-    $body = "Bonjour,\n\nPour reinitialiser votre mot de passe, cliquez sur ce lien :\n{$link}\n\nCe lien expire dans 1h.\n\n— Timbuktu Farming";
-    send_email((string)$u['email'], 'Reinitialisation du mot de passe', $body);
+    $body = t('site.auth.mail.hello_anon') . "\n\n" . t('site.auth.mail.reset_body', ['link' => $link]);
+    send_email((string)$u['email'], t('site.auth.mail.reset_subject'), $body);
 }
 
 function auth_reset_password(string $rawToken, string $newPassword): array
 {
     if (app_frontend_only()) {
-        return ['ok' => false, 'errors' => ['Mode design: password reset disabled (back to do).']];
+        return ['ok' => false, 'errors' => [t('site.auth.err.design_reset')]];
     }
 
     $rawToken = trim($rawToken);
-    if ($rawToken === '') return ['ok' => false, 'errors' => ['Invalid token.']];
+    if ($rawToken === '') return ['ok' => false, 'errors' => [t('site.auth.err.invalid_token')]];
 
     $errors = auth_password_policy_errors($newPassword);
     if ($errors) return ['ok' => false, 'errors' => $errors];
@@ -373,7 +373,7 @@ function auth_reset_password(string $rawToken, string $newPassword): array
     ");
     $stmt->execute([':th' => $hashToken, ':now' => $now]);
     $tok = $stmt->fetch();
-    if (!is_array($tok)) return ['ok' => false, 'errors' => ['Invalid link or expired.']];
+    if (!is_array($tok)) return ['ok' => false, 'errors' => [t('site.auth.err.reset_link')]];
 
     $userId = (int)$tok['user_id'];
     $ph = password_hash($newPassword, PASSWORD_DEFAULT);
@@ -392,7 +392,7 @@ function auth_reset_password(string $rawToken, string $newPassword): array
         $pdo->commit();
     } catch (Throwable) {
         $pdo->rollBack();
-        return ['ok' => false, 'errors' => ['Error during password update.']];
+        return ['ok' => false, 'errors' => [t('site.auth.err.reset_error')]];
     }
 
     return ['ok' => true];

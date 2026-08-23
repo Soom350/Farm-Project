@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/lib_blog.php';
 
-$pageTitle = 'Blog | Timbuktu Farming';
-$pageDescription = 'News, recipes and events from our farm.';
+$pageTitle = t('nav.blog') . ' | Timbuktu Farming';
+$pageDescription = t('site.blog.meta_description');
 
 $activeCategory = (string)($_GET['cat'] ?? '');
 if (!array_key_exists($activeCategory, blog_categories())) {
@@ -18,8 +18,8 @@ require __DIR__ . '/layout_top.php';
 
 <div class="blog-index" aria-labelledby="blog-index-title">
     <header class="blog-index__bar">
-        <h1 id="blog-index-title" class="sr-only">Blog</h1>
-        <nav class="blog-index__nav" aria-label="Filtrer les articles">
+        <h1 id="blog-index-title" class="sr-only"><?= h(t('nav.blog')) ?></h1>
+        <nav class="blog-index__nav" aria-label="<?= h(t('site.blog.filter_aria')) ?>">
             <?php foreach (blog_categories() as $slug => $label): ?>
                 <?php
                 $href = $slug === '' ? app_url('blog.php') : app_url('blog.php?cat=' . rawurlencode($slug));
@@ -32,7 +32,7 @@ require __DIR__ . '/layout_top.php';
                 ><?= h($label) ?></a>
             <?php endforeach; ?>
         </nav>
-        <button type="button" class="blog-index__search" aria-label="Rechercher dans le blog">
+        <button type="button" class="blog-index__search" aria-label="<?= h(t('site.blog.search_aria')) ?>">
             <i class="fas fa-search" aria-hidden="true"></i>
         </button>
     </header>

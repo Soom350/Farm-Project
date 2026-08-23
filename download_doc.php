@@ -9,34 +9,34 @@ $inline = !empty($_GET['inline']);
 
 if ($orderRef === '' || !isset(documents_types()[$type])) {
     http_response_code(400);
-    echo 'Parametres invalides.';
+    echo h(t('site.doc.invalid_params'));
     exit;
 }
 
 if (app_frontend_only()) {
     http_response_code(503);
-    echo 'Mode design: telechargement desactive.';
+    echo h(t('site.doc.design_disabled'));
     exit;
 }
 
 $context = documents_order_context_by_ref($orderRef);
 if (!$context) {
     http_response_code(404);
-    echo 'Commande introuvable.';
+    echo h(t('site.order.not_found'));
     exit;
 }
 
 $order = (array)$context['order'];
 if (!documents_user_can_access_order($order)) {
     http_response_code(403);
-    echo 'Acces refuse.';
+    echo h(t('site.common.access_denied'));
     exit;
 }
 
 $doc = documents_get((int)$order['id'], $type);
 if (!$doc) {
     http_response_code(404);
-    echo 'Document non genere.';
+    echo h(t('site.doc.not_generated'));
     exit;
 }
 

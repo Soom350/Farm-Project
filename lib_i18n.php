@@ -83,6 +83,20 @@ function t(string $key, array $replace = []): string
     return $text;
 }
 
+function order_status_label(string $status): string
+{
+    $key = 'admin.status.' . $status;
+    $label = t($key);
+    return $label === $key ? $status : $label;
+}
+
+function availability_label(string $availability): string
+{
+    $key = 'catalog.avail.' . $availability;
+    $label = t($key);
+    return $label === $key ? $availability : $label;
+}
+
 function lang_switch_url(string $lang): string
 {
     $next = current_url_path();

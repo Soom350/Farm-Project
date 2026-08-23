@@ -498,7 +498,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  
+
+    // Traductions injectées par layout_bottom.php (fallback FR).
+    const I18N = window.SITE_I18N || {};
+    function tr(key, fallback, replace) {
+      let text = I18N[key] || fallback;
+      if (replace) {
+        Object.keys(replace).forEach((k) => {
+          text = text.replace(':' + k, String(replace[k]));
+        });
+      }
+      return text;
+    }
+
     function formatMoney(amount) {
       try {
         return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
@@ -525,11 +537,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function availabilityLabel(p) {
       const a = p?.availability || 'in_stock';
-      if (a === 'in_stock') return p.stock > 0 ? `${p.stock} en stock` : 'En stock';
-      if (a === 'backorder') return 'Sur commande';
-      if (a === 'preorder') return 'Precommande';
-      if (a === 'out_of_stock') return 'Rupture de stock';
-      if (a === 'discontinued') return 'Arrete';
+      if (a === 'in_stock') return p.stock > 0 ? tr('in_stock_qty', ':qty en stock', { qty: p.stock }) : tr('avail_in_stock', 'En stock');
+      if (a === 'backorder') return tr('avail_backorder', 'Sur commande');
+      if (a === 'preorder') return tr('avail_preorder', 'Précommande');
+      if (a === 'out_of_stock') return tr('avail_out_of_stock', 'Rupture de stock');
+      if (a === 'discontinued') return tr('avail_discontinued', 'Arrêté');
       return a;
     }
   
@@ -608,7 +620,7 @@ document.addEventListener('DOMContentLoaded', () => {
       products.set(id, {
         id,
         name: card.getAttribute('data-name') || 'Product',
-        description: card.getAttribute('data-description') || 'Produit agricole de qualite.',
+        description: card.getAttribute('data-description') || tr('default_desc', 'Produit agricole de qualité.'),
         sku: card.getAttribute('data-sku') || '',
         price: Number(card.getAttribute('data-price') || '0'),
         unit: card.getAttribute('data-unit') || '',
@@ -671,11 +683,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="cart-item__meta">${formatMoney(p.price)}${p.unit ? ` <span class="muted">/ ${p.unit}</span>` : ''}</div>
               </div>
             </div>
-            <div class="cart-item__controls" role="group" aria-label="Quantite pour ${p.name}">
-              <button type="button" class="qty-btn" data-cart-minus data-id="${p.id}" aria-label="Diminuer la quantite">−</button>
-              <input class="qty-input" type="number" min="1" value="${qty}" inputmode="numeric" aria-label="Quantite">
-              <button type="button" class="qty-btn" data-cart-plus data-id="${p.id}" aria-label="Augmenter la quantite">+</button>
-              <button type="button" class="icon-btn cart-item__remove" data-cart-remove data-id="${p.id}" aria-label="Retirer ${p.name}"><span aria-hidden="true">×</span></button>
+            <div class="cart-item__controls" role="group" aria-label="${tr('qty_for', 'Quantité pour :name', { name: p.name })}">
+              <button type="button" class="qty-btn" data-cart-minus data-id="${p.id}" aria-label="${tr('qty_minus', 'Diminuer la quantité')}">−</button>
+              <input class="qty-input" type="number" min="1" value="${qty}" inputmode="numeric" aria-label="${tr('qty', 'Quantité')}">
+              <button type="button" class="qty-btn" data-cart-plus data-id="${p.id}" aria-label="${tr('qty_plus', 'Augmenter la quantité')}">+</button>
+              <button type="button" class="icon-btn cart-item__remove" data-cart-remove data-id="${p.id}" aria-label="${tr('remove', 'Retirer :name', { name: p.name })}"><span aria-hidden="true">×</span></button>
             </div>
           `;
           cartItemsEl.appendChild(li);
@@ -712,7 +724,7 @@ document.addEventListener('DOMContentLoaded', () => {
     cartCloseBtn?.addEventListener('click', closeCart);
     checkoutBtn?.addEventListener('click', async () => {
       if (getCartCount() === 0) {
-        showToast('Votre panier est vide.');
+        showToast(tr('cart_empty', 'Votre panier est vide.'));
         return;
       }
 
@@ -800,7 +812,7 @@ document.addEventListener('DOMContentLoaded', () => {
         modalSku.textContent = p.sku ? `SKU: ${p.sku}` : '';
         modalSku.hidden = !p.sku;
       }
-      if (modalDesc) modalDesc.textContent = p.description || 'Produit agricole de qualite.';
+      if (modalDesc) modalDesc.textContent = p.description || tr('default_desc', 'Produit agricole de qualité.');
       if (modalPrice) modalPrice.textContent = `${formatMoney(p.price)}${p.unit ? ` / ${p.unit}` : ''}`;
       if (modalStock) modalStock.textContent = availabilityLabel(p);
       if (modalAdd) modalAdd.disabled = !isPurchasable(p);
@@ -874,7 +886,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const p = products.get(productId);
       if (!p) return;
       if (!isPurchasable(p)) {
-        showToast('Indisponible.');
+        showToast(tr('unavailable', 'Indisponible.'));
         return;
       }
       const existing = cart.get(productId) || 0;
@@ -882,15 +894,15 @@ document.addEventListener('DOMContentLoaded', () => {
       const next = clamp(existing + qty, 0, max);
       if (next === existing) {
         if ((p.availability || 'in_stock') === 'in_stock') {
-          showToast(`Seulement ${max} disponibles pour ${p.name}.`);
+          showToast(tr('only_x_left', 'Seulement :max disponibles pour :name.', { max, name: p.name }));
         } else {
-          showToast(`${p.name} ajoute au panier.`);
+          showToast(tr('cart_added', ':name ajouté au panier.', { name: p.name }));
         }
         return;
       }
       cart.set(productId, next);
       renderCart();
-      showToast(`${p.name} ajoute au panier.`);
+      showToast(tr('cart_added', ':name ajouté au panier.', { name: p.name }));
     }
   
     // (Modal add/close handlers are handled above via delegation)
@@ -951,7 +963,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (cartRemove) {
           cart.delete(id);
           renderCart();
-          showToast('Produit retire du panier.');
+          showToast(tr('cart_removed', 'Produit retiré du panier.'));
           return;
         }
         if (!p) return;

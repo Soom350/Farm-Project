@@ -19,16 +19,16 @@ if (is_post()) {
     }
 }
 
-$pageTitle = 'Mot de passe oublié | Timbuktu Farming';
-$pageDescription = 'Réinitialisation mot de passe.';
+$pageTitle = t('site.auth.forgot.title') . ' | Timbuktu Farming';
+$pageDescription = t('site.auth.forgot.lead');
 require __DIR__ . '/../layout_top.php';
 ?>
 
 <section class="services" aria-labelledby="fp-title">
     <header class="services__header" data-reveal style="--reveal-delay: 0ms;">
-        <p class="services__eyebrow">Compte</p>
-        <h1 class="services__title" id="fp-title">Mot de passe oublié</h1>
-        <p class="services__lead">Recevez un lien sécurisé de réinitialisation.</p>
+        <p class="services__eyebrow"><?= h(t('site.auth.eyebrow')) ?></p>
+        <h1 class="services__title" id="fp-title"><?= h(t('site.auth.forgot.title')) ?></h1>
+        <p class="services__lead"><?= h(t('site.auth.forgot.lead')) ?></p>
     </header>
 
     <div class="services__grid services__grid--single">
@@ -36,7 +36,7 @@ require __DIR__ . '/../layout_top.php';
             <div class="service-card__body">
                 <?php if ($info): ?>
                     <div class="alert">
-                        <div class="alert__title">Information</div>
+                        <div class="alert__title"><?= h(t('site.common.info')) ?></div>
                         <div><?= h($info) ?></div>
                     </div>
                 <?php endif; ?>
@@ -46,13 +46,13 @@ require __DIR__ . '/../layout_top.php';
                     <input type="hidden" name="next" value="<?= h($next) ?>">
 
                     <div class="field">
-                        <label for="email">Email</label>
+                        <label for="email"><?= h(t('site.auth.email')) ?></label>
                         <input class="form-control" id="email" name="email" type="email" value="<?= h($email) ?>" required>
                     </div>
 
                     <div class="actions">
-                        <button class="btn btn--primary" type="submit">Envoyer le lien</button>
-                        <a class="btn btn--secondary" href="<?= h(url_with_params('login.php', ['next' => $next])) ?>">Retour connexion</a>
+                        <button class="btn btn--primary" type="submit"><?= h(t('site.auth.forgot.submit')) ?></button>
+                        <a class="btn btn--secondary" href="<?= h(url_with_params('login.php', ['next' => $next])) ?>"><?= h(t('site.auth.forgot.back')) ?></a>
                     </div>
                 </form>
             </div>

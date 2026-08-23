@@ -12,7 +12,6 @@ if (!$u) {
     if (!app_frontend_only()) {
         redirect(url_with_params('auth/login.php', ['next' => 'account-profile.php']));
     }
-    // Mode design: user démo pour travailler l'UI.
     $u = [
         'id' => 1,
         'email' => 'demo@timbuktu-farming.test',
@@ -44,10 +43,10 @@ if (is_post()) {
 
         $res = account_update_profile((int)$u['id'], $profileValues);
         if (($res['ok'] ?? false) === true) {
-            flash_set('info', 'Profil mis à jour.');
+            flash_set('info', t('site.profile.updated'));
             redirect('account-profile.php');
         }
-        $errorsProfile = is_array($res['errors'] ?? null) ? (array)$res['errors'] : ['Erreur inconnue.'];
+        $errorsProfile = is_array($res['errors'] ?? null) ? (array)$res['errors'] : [t('site.common.unknown_error')];
     }
 
     if ($action === 'change_password') {
@@ -56,35 +55,35 @@ if (is_post()) {
         $confirm = (string)($_POST['confirm_password'] ?? '');
 
         if ($new !== $confirm) {
-            $errorsPassword['confirm_password'] = 'La confirmation ne correspond pas.';
+            $errorsPassword['confirm_password'] = t('site.profile.confirm_mismatch');
         } else {
             $res = account_change_password((int)$u['id'], $current, $new);
             if (($res['ok'] ?? false) === true) {
-                flash_set('info', 'Mot de passe mis à jour.');
+                flash_set('info', t('site.auth.reset.done'));
                 redirect('account-profile.php');
             }
-            $errorsPassword = is_array($res['errors'] ?? null) ? (array)$res['errors'] : ['Erreur inconnue.'];
+            $errorsPassword = is_array($res['errors'] ?? null) ? (array)$res['errors'] : [t('site.common.unknown_error')];
         }
     }
 }
 
-$pageTitle = 'Mon profil | Timbuktu Farming';
-$pageDescription = 'Profil, sécurité et informations de compte.';
+$pageTitle = t('site.account.profile') . ' | Timbuktu Farming';
+$pageDescription = t('site.profile.lead');
 require __DIR__ . '/layout_top.php';
 ?>
 
 <section class="services" aria-labelledby="account-profile-title">
     <header class="services__header" data-reveal style="--reveal-delay: 0ms;">
-        <p class="services__eyebrow">Account</p>
-        <h1 class="services__title" id="account-profile-title">Profil</h1>
-        <p class="services__lead">Modifiez vos informations et votre mot de passe.</p>
+        <p class="services__eyebrow"><?= h(t('site.auth.eyebrow')) ?></p>
+        <h1 class="services__title" id="account-profile-title"><?= h(t('site.account.profile')) ?></h1>
+        <p class="services__lead"><?= h(t('site.profile.lead')) ?></p>
     </header>
 
     <div class="actions mt-2">
-        <a class="btn btn--secondary" href="account.php">Vue d'ensemble</a>
-        <a class="btn btn--primary" href="account-profile.php">Profil</a>
-        <a class="btn btn--secondary" href="account-addresses.php">Adresses</a>
-        <a class="btn btn--secondary" href="account-orders.php">Commandes</a>
+        <a class="btn btn--secondary" href="account.php"><?= h(t('site.account.overview')) ?></a>
+        <a class="btn btn--primary" href="account-profile.php"><?= h(t('site.account.profile')) ?></a>
+        <a class="btn btn--secondary" href="account-addresses.php"><?= h(t('site.account.addresses')) ?></a>
+        <a class="btn btn--secondary" href="account-orders.php"><?= h(t('site.account.orders')) ?></a>
     </div>
 
     <div class="services__grid services__grid--single mt-3">
@@ -92,26 +91,26 @@ require __DIR__ . '/layout_top.php';
             <div class="service-card__body">
                 <?php if ($info): ?>
                     <div class="alert">
-                        <div class="alert__title">Information</div>
+                        <div class="alert__title"><?= h(t('site.common.info')) ?></div>
                         <div><?= h($info) ?></div>
                     </div>
                 <?php endif; ?>
 
-                <h2 class="service-card__title">Informations</h2>
+                <h2 class="service-card__title"><?= h(t('site.profile.info')) ?></h2>
 
                 <p class="service-card__text">
-                    <strong>Email:</strong> <?= h((string)($u['email'] ?? '')) ?>
+                    <strong><?= h(t('site.auth.email')) ?>:</strong> <?= h((string)($u['email'] ?? '')) ?>
                     <?php if (auth_is_email_verified($u)): ?>
-                        <strong>(Vérifié)</strong>
+                        <strong><?= h(t('site.profile.verified')) ?></strong>
                     <?php else: ?>
-                        <strong>(Non vérifié)</strong>
+                        <strong><?= h(t('site.profile.not_verified')) ?></strong>
                     <?php endif; ?>
                 </p>
 
                 <?php if ($errorsProfile): ?>
                     <div class="alert alert--error" role="alert">
-                        <div class="alert__title">Erreur</div>
-                        <div>Merci de corriger les champs ci-dessous.</div>
+                        <div class="alert__title"><?= h(t('site.common.error')) ?></div>
+                        <div><?= h(t('site.common.fix_fields')) ?></div>
                     </div>
                 <?php endif; ?>
 
@@ -120,25 +119,25 @@ require __DIR__ . '/layout_top.php';
                     <input type="hidden" name="action" value="update_profile">
 
                     <div class="field">
-                        <label for="full_name">Nom complet</label>
+                        <label for="full_name"><?= h(t('site.auth.signup.full_name')) ?></label>
                         <input class="form-control" id="full_name" name="full_name" value="<?= h($profileValues['full_name']) ?>" autocomplete="name">
                         <?php if (isset($errorsProfile['full_name'])): ?><div class="form-error"><?= h((string)$errorsProfile['full_name']) ?></div><?php endif; ?>
                     </div>
 
                     <div class="field">
-                        <label for="phone">Téléphone</label>
+                        <label for="phone"><?= h(t('site.auth.signup.phone')) ?></label>
                         <input class="form-control" id="phone" name="phone" value="<?= h($profileValues['phone']) ?>" autocomplete="tel">
                         <?php if (isset($errorsProfile['phone'])): ?><div class="form-error"><?= h((string)$errorsProfile['phone']) ?></div><?php endif; ?>
                     </div>
 
                     <div class="field">
-                        <label for="company_name">Entreprise (optionnel)</label>
+                        <label for="company_name"><?= h(t('site.auth.signup.company')) ?></label>
                         <input class="form-control" id="company_name" name="company_name" value="<?= h($profileValues['company_name']) ?>" autocomplete="organization">
                     </div>
 
                     <div class="actions mt-2">
-                        <button class="btn btn--primary" type="submit">Enregistrer</button>
-                        <a class="btn btn--secondary" href="account.php">Retour</a>
+                        <button class="btn btn--primary" type="submit"><?= h(t('site.common.save')) ?></button>
+                        <a class="btn btn--secondary" href="account.php"><?= h(t('site.common.back')) ?></a>
                     </div>
                 </form>
             </div>
@@ -146,13 +145,13 @@ require __DIR__ . '/layout_top.php';
 
         <article class="service-card">
             <div class="service-card__body">
-                <h2 class="service-card__title">Sécurité</h2>
-                <p class="service-card__text">Changez votre mot de passe.</p>
+                <h2 class="service-card__title"><?= h(t('site.profile.security')) ?></h2>
+                <p class="service-card__text"><?= h(t('site.profile.change_password')) ?></p>
 
                 <?php if ($errorsPassword): ?>
                     <div class="alert alert--error" role="alert">
-                        <div class="alert__title">Erreur</div>
-                        <div>Merci de corriger les champs ci-dessous.</div>
+                        <div class="alert__title"><?= h(t('site.common.error')) ?></div>
+                        <div><?= h(t('site.common.fix_fields')) ?></div>
                     </div>
                 <?php endif; ?>
 
@@ -161,26 +160,26 @@ require __DIR__ . '/layout_top.php';
                     <input type="hidden" name="action" value="change_password">
 
                     <div class="field">
-                        <label for="current_password">Mot de passe actuel</label>
+                        <label for="current_password"><?= h(t('site.profile.current_password')) ?></label>
                         <input class="form-control" id="current_password" name="current_password" type="password" autocomplete="current-password">
                         <?php if (isset($errorsPassword['current_password'])): ?><div class="form-error"><?= h((string)$errorsPassword['current_password']) ?></div><?php endif; ?>
                     </div>
 
                     <div class="field">
-                        <label for="new_password">Nouveau mot de passe</label>
+                        <label for="new_password"><?= h(t('site.auth.reset.new_password')) ?></label>
                         <input class="form-control" id="new_password" name="new_password" type="password" autocomplete="new-password">
-                        <div class="form-help">12 caractères minimum, avec majuscule, minuscule, chiffre et caractère spécial.</div>
+                        <div class="form-help"><?= h(t('site.auth.password_help')) ?></div>
                         <?php if (isset($errorsPassword['new_password'])): ?><div class="form-error"><?= h((string)$errorsPassword['new_password']) ?></div><?php endif; ?>
                     </div>
 
                     <div class="field">
-                        <label for="confirm_password">Confirmer le nouveau mot de passe</label>
+                        <label for="confirm_password"><?= h(t('site.profile.confirm_new')) ?></label>
                         <input class="form-control" id="confirm_password" name="confirm_password" type="password" autocomplete="new-password">
                         <?php if (isset($errorsPassword['confirm_password'])): ?><div class="form-error"><?= h((string)$errorsPassword['confirm_password']) ?></div><?php endif; ?>
                     </div>
 
                     <div class="actions mt-2">
-                        <button class="btn btn--primary" type="submit">Mettre à jour</button>
+                        <button class="btn btn--primary" type="submit"><?= h(t('site.auth.reset.submit')) ?></button>
                     </div>
                 </form>
             </div>
@@ -189,4 +188,3 @@ require __DIR__ . '/layout_top.php';
 </section>
 
 <?php require __DIR__ . '/layout_bottom.php'; ?>
-

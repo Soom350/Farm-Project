@@ -8,7 +8,7 @@ require_once __DIR__ . '/lib_cart.php';
 
 if (!stripe_is_active()) {
     http_response_code(404);
-    echo 'Stripe non configure.';
+    echo h(t('site.stripe.not_configured'));
     exit;
 }
 
@@ -19,7 +19,7 @@ if ($sessionId === '') {
 
 $session = stripe_retrieve_checkout_session($sessionId);
 if (!$session) {
-    flash_set('error', 'Session Stripe invalide ou expiree.');
+    flash_set('error', t('site.stripe.invalid_session'));
     redirect('checkout.php');
 }
 
@@ -29,12 +29,12 @@ $u = auth_user();
 
 if (!$u || (int)($u['id'] ?? 0) !== $userId) {
     http_response_code(403);
-    echo 'Acces refuse.';
+    echo h(t('site.stripe.access_denied'));
     exit;
 }
 
 if ((string)($session['payment_status'] ?? '') !== 'paid') {
-    flash_set('error', 'Paiement non confirme. Merci de reessayer.');
+    flash_set('error', t('site.stripe.not_confirmed'));
     redirect('checkout.php');
 }
 

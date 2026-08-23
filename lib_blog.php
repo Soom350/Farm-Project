@@ -6,10 +6,10 @@ require_once __DIR__ . '/lib_bootstrap.php';
 function blog_categories(): array
 {
     return [
-        '' => 'All Posts',
-        'news' => 'News',
-        'recipes' => 'Recipes',
-        'events' => 'Events',
+        '' => t('site.blog.cat.all'),
+        'news' => t('site.blog.cat.news'),
+        'recipes' => t('site.blog.cat.recipes'),
+        'events' => t('site.blog.cat.events'),
     ];
 }
 
@@ -404,9 +404,14 @@ function blog_render_card(array $post): void
     $url = blog_post_url($post);
     $videoUrl = (string)($post['video_url'] ?? '');
     $hasVideo = $videoUrl !== '';
+    $categoryKey = (string)($post['category'] ?? '');
+    $categoryLabel = $categoryKey !== '' ? (string)(blog_categories()[$categoryKey] ?? '') : '';
     ?>
     <article class="blog-card--wix<?= $hasVideo ? ' blog-card--has-video' : '' ?>" id="post-<?= h($slug) ?>">
         <a class="blog-card__cover-link" href="<?= h($url) ?>">
+            <?php if ($categoryLabel !== ''): ?>
+                <span class="blog-card__badge"><?= h($categoryLabel) ?></span>
+            <?php endif; ?>
             <?php if ($hasVideo && blog_video_embed_html($videoUrl) !== ''): ?>
                 <div class="blog-card__video-badge" aria-hidden="true"><i class="fas fa-play"></i> Video</div>
             <?php endif; ?>
@@ -419,10 +424,10 @@ function blog_render_card(array $post): void
                     <span class="blog-card__author"><?= h($author) ?></span>
                     <span class="blog-card__details">
                         <time datetime="<?= h((string)($post['published_at'] ?? '')) ?>"><?= h($date) ?></time>
-                        · <?= h((string)$readMinutes) ?> min read
+                        · <?= h(t('site.blog.min_read', ['min' => (string)$readMinutes])) ?>
                     </span>
                 </div>
-                <button type="button" class="blog-card__menu" aria-label="Options pour <?= h($title) ?>">
+                <button type="button" class="blog-card__menu" aria-label="<?= h(t('site.blog.post_options', ['title' => $title])) ?>">
                     <i class="fas fa-ellipsis-v" aria-hidden="true"></i>
                 </button>
             </div>

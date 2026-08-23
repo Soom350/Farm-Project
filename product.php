@@ -9,15 +9,15 @@ $product = $sku !== '' ? catalog_product_by_sku($sku) : null;
 
 if (!$product) {
     http_response_code(404);
-    $pageTitle = 'Produit introuvable | Timbuktu Farming';
+    $pageTitle = t('site.product.not_found') . ' | Timbuktu Farming';
     require __DIR__ . '/layout_top.php';
     ?>
     <section class="services">
         <article class="service-card">
             <div class="service-card__body">
-                <h1 class="service-card__title">Produit introuvable</h1>
-                <p class="service-card__text">Le produit demande n'existe pas (SKU: <?= h($sku) ?>).</p>
-                <a class="btn btn--primary" href="products.php">Retour aux produits</a>
+                <h1 class="service-card__title"><?= h(t('site.product.not_found')) ?></h1>
+                <p class="service-card__text"><?= h(t('site.product.not_found_msg', ['sku' => $sku])) ?></p>
+                <a class="btn btn--primary" href="products.php"><?= h(t('site.product.back')) ?></a>
             </div>
         </article>
     </section>
@@ -29,7 +29,6 @@ if (!$product) {
 $pageTitle = $product['name'] . ' | Timbuktu Farming';
 $pageDescription = $product['short_description'];
 
-// Related products: share at least one category slug
 $related = [];
 foreach (catalog_products() as $p) {
     if ($p['sku'] === $product['sku']) continue;
@@ -43,7 +42,7 @@ require __DIR__ . '/layout_top.php';
 
 <section class="services" aria-labelledby="product-title">
     <header class="services__header" data-reveal style="--reveal-delay: 0ms;">
-        <p class="services__eyebrow">Produit</p>
+        <p class="services__eyebrow"><?= h(t('site.product.eyebrow')) ?></p>
         <h1 class="services__title" id="product-title"><?= h($product['name']) ?></h1>
         <p class="services__lead"><?= h($product['short_description']) ?></p>
     </header>
@@ -64,12 +63,12 @@ require __DIR__ . '/layout_top.php';
         <div class="product-detail__info">
         <article class="service-card">
             <div class="service-card__body">
-                <h2 class="service-card__title">References et prix</h2>
+                <h2 class="service-card__title"><?= h(t('site.product.refs_price')) ?></h2>
                 <p class="service-card__text">
-                    <strong>SKU:</strong> <?= h($product['sku']) ?><br>
-                    <strong>Prix:</strong> <?= h(money((float)$product['price'], (string)$product['currency'])) ?><?= $product['unit'] ? ' / ' . h((string)$product['unit']) : '' ?><br>
-                    <strong>Disponibilite:</strong> <?= h($product['availability']) ?><?= $product['availability'] === 'in_stock' ? ' (' . h((string)$product['stock_qty']) . ')' : '' ?><br>
-                    <strong>Livraison:</strong> <?= $product['shipping_eligible'] ? 'eligible' : 'non eligible' ?>
+                    <strong><?= h(t('site.products.sku')) ?>:</strong> <?= h($product['sku']) ?><br>
+                    <strong><?= h(t('site.products.price')) ?>:</strong> <?= h(money((float)$product['price'], (string)$product['currency'])) ?><?= $product['unit'] ? ' / ' . h((string)$product['unit']) : '' ?><br>
+                    <strong><?= h(t('site.products.availability')) ?>:</strong> <?= h(availability_label((string)$product['availability'])) ?><?= $product['availability'] === 'in_stock' ? ' (' . h((string)$product['stock_qty']) . ')' : '' ?><br>
+                    <strong><?= h(t('site.products.shipping')) ?>:</strong> <?= $product['shipping_eligible'] ? h(t('site.products.shipping_eligible')) : h(t('site.products.shipping_not_eligible')) ?>
                 </p>
 
                 <form method="post" action="cart.php" class="actions actions--end">
@@ -77,13 +76,13 @@ require __DIR__ . '/layout_top.php';
                     <input type="hidden" name="action" value="add">
                     <input type="hidden" name="sku" value="<?= h($product['sku']) ?>">
                     <div class="field">
-                        <label for="qty">Quantite</label>
+                        <label for="qty"><?= h(t('site.cart.qty')) ?></label>
                         <input class="form-control form-control--sm" id="qty" name="qty" type="number" min="1" value="1" inputmode="numeric">
                     </div>
                     <button class="btn btn--primary" type="submit" <?= ($product['availability'] === 'out_of_stock' || $product['availability'] === 'discontinued') ? 'disabled' : '' ?>>
-                        Ajouter au panier
+                        <?= h(t('site.products.add_to_cart')) ?>
                     </button>
-                    <a class="btn btn--secondary" href="cart.php">Voir le panier</a>
+                    <a class="btn btn--secondary" href="cart.php"><?= h(t('site.cart.view')) ?></a>
                 </form>
             </div>
         </article>
@@ -93,18 +92,18 @@ require __DIR__ . '/layout_top.php';
     <div class="services__grid services__grid--single">
         <article class="service-card">
             <div class="service-card__body">
-                <h2 class="service-card__title">Description detaillee</h2>
+                <h2 class="service-card__title"><?= h(t('site.product.description')) ?></h2>
                 <p class="service-card__text"><?= h((string)$product['description']) ?></p>
             </div>
         </article>
 
         <article class="service-card">
             <div class="service-card__body">
-                <h2 class="service-card__title">Specifications techniques</h2>
+                <h2 class="service-card__title"><?= h(t('site.product.specs')) ?></h2>
                 <?php if (empty($product['specs'])): ?>
-                    <p class="service-card__text">Aucune specification renseignee.</p>
+                    <p class="service-card__text"><?= h(t('site.product.specs_none')) ?></p>
                 <?php else: ?>
-                    <ul class="service-card__bullets" aria-label="Spécifications">
+                    <ul class="service-card__bullets" aria-label="<?= h(t('site.product.specs')) ?>">
                         <?php foreach ($product['specs'] as $k => $v): ?>
                             <li><strong><?= h((string)$k) ?>:</strong> <?= h((string)$v) ?></li>
                         <?php endforeach; ?>
@@ -115,12 +114,12 @@ require __DIR__ . '/layout_top.php';
 
         <article class="service-card">
             <div class="service-card__body">
-                <h2 class="service-card__title">Conformite et certifications</h2>
+                <h2 class="service-card__title"><?= h(t('site.product.compliance')) ?></h2>
                 <?php $certs = (array)($product['compliance']['certifications'] ?? []); ?>
                 <?php if (!count($certs)): ?>
-                    <p class="service-card__text">Aucune certification renseignee.</p>
+                    <p class="service-card__text"><?= h(t('site.product.certs_none')) ?></p>
                 <?php else: ?>
-                    <ul class="service-card__checklist" aria-label="Certifications">
+                    <ul class="service-card__checklist" aria-label="<?= h(t('site.product.compliance')) ?>">
                         <?php foreach ($certs as $c): ?>
                             <li><?= h((string)$c) ?></li>
                         <?php endforeach; ?>
@@ -131,22 +130,22 @@ require __DIR__ . '/layout_top.php';
 
         <article class="service-card">
             <div class="service-card__body">
-                <h2 class="service-card__title">Stock et livraison</h2>
+                <h2 class="service-card__title"><?= h(t('site.product.stock_shipping')) ?></h2>
                 <p class="service-card__text">
-                    <strong>Statut stock:</strong> <?= h($product['availability']) ?><br>
-                    <strong>Livraison internationale:</strong> <?= $product['shipping_eligible'] ? 'oui' : 'non' ?><br>
-                    <strong>Note:</strong> delais et frais sont calcules au paiement selon pays/zone et option.
+                    <strong><?= h(t('site.product.stock_status')) ?>:</strong> <?= h(availability_label((string)$product['availability'])) ?><br>
+                    <strong><?= h(t('site.product.intl_shipping')) ?>:</strong> <?= $product['shipping_eligible'] ? h(t('site.common.yes')) : h(t('site.common.no')) ?><br>
+                    <?= h(t('site.product.shipping_note')) ?>
                 </p>
             </div>
         </article>
 
         <article class="service-card">
             <div class="service-card__body">
-                <h2 class="service-card__title">Produits associes</h2>
+                <h2 class="service-card__title"><?= h(t('site.product.related')) ?></h2>
                 <?php if (!count($related)): ?>
-                    <p class="service-card__text">Aucune suggestion disponible.</p>
+                    <p class="service-card__text"><?= h(t('site.product.related_none')) ?></p>
                 <?php else: ?>
-                    <div class="services__grid services__grid--catalog" aria-label="Produits associes">
+                    <div class="services__grid services__grid--catalog" aria-label="<?= h(t('site.product.related')) ?>">
                         <?php foreach ($related as $rp): ?>
                             <article
                                 class="service-card"
@@ -165,9 +164,9 @@ require __DIR__ . '/layout_top.php';
                                         class="quick-view quick-view--catalog"
                                         type="button"
                                         data-quick-view
-                                        aria-label="Apercu rapide <?= h((string)$rp['name']) ?>"
+                                        aria-label="<?= h(t('site.products.quick_view_for', ['name' => (string)$rp['name']])) ?>"
                                     >
-                                        <i class="fas fa-eye" aria-hidden="true"></i> Apercu rapide
+                                        <i class="fas fa-eye" aria-hidden="true"></i> <?= h(t('site.products.quick_view')) ?>
                                     </button>
                                     <?php if (!empty($rp['image'])): ?>
                                     <img
@@ -182,11 +181,11 @@ require __DIR__ . '/layout_top.php';
                                     <h3 class="service-card__title"><?= h($rp['name']) ?></h3>
                                     <p class="service-card__subtitle"><?= h($rp['short_description']) ?></p>
                                     <p class="service-card__text">
-                                        <strong>SKU:</strong> <?= h($rp['sku']) ?><br>
-                                        <strong>Prix:</strong> <?= h(money((float)$rp['price'], (string)$rp['currency'])) ?><?= $rp['unit'] ? ' / ' . h((string)$rp['unit']) : '' ?>
+                                        <strong><?= h(t('site.products.sku')) ?>:</strong> <?= h($rp['sku']) ?><br>
+                                        <strong><?= h(t('site.products.price')) ?>:</strong> <?= h(money((float)$rp['price'], (string)$rp['currency'])) ?><?= $rp['unit'] ? ' / ' . h((string)$rp['unit']) : '' ?>
                                     </p>
                                     <div class="actions">
-                                        <a class="btn btn--secondary" href="<?= h(url_with_params('product.php', ['sku' => $rp['sku']])) ?>">Details</a>
+                                        <a class="btn btn--secondary" href="<?= h(url_with_params('product.php', ['sku' => $rp['sku']])) ?>"><?= h(t('site.products.details')) ?></a>
                                     </div>
                                 </div>
                             </article>
@@ -199,4 +198,3 @@ require __DIR__ . '/layout_top.php';
 </section>
 
 <?php require __DIR__ . '/layout_bottom.php'; ?>
-

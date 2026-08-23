@@ -4,8 +4,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/lib_catalog.php';
 require_once __DIR__ . '/lib_cart.php';
 
-$pageTitle = 'Produits | Timbuktu Farming';
-$pageDescription = 'Catalogue produits: recherche, filtres, disponibilite.';
+$pageTitle = t('site.products.title') . ' | Timbuktu Farming';
+$pageDescription = t('site.products.lead');
 
 $filters = [
     'q' => (string)($_GET['q'] ?? ''),
@@ -25,26 +25,26 @@ require __DIR__ . '/layout_top.php';
 
 <section class="services" aria-labelledby="products-title">
     <header class="services__header" data-reveal style="--reveal-delay: 0ms;">
-        <p class="services__eyebrow">Catalogue</p>
-        <h1 class="services__title" id="products-title">Produits</h1>
-        <p class="services__lead">Recherche, filtres et informations essentielles (SKU, disponibilite, livraison).</p>
+        <p class="services__eyebrow"><?= h(t('site.products.eyebrow')) ?></p>
+        <h1 class="services__title" id="products-title"><?= h(t('site.products.title')) ?></h1>
+        <p class="services__lead"><?= h(t('site.products.lead')) ?></p>
     </header>
 
     <div class="services__grid services__grid--single">
         <article class="service-card">
             <div class="service-card__body">
-                <h2 class="service-card__title">Recherche et filtres</h2>
+                <h2 class="service-card__title"><?= h(t('site.products.search_filters')) ?></h2>
 
                 <form method="get" action="products.php" class="form form--narrow">
                     <div class="grid grid--2">
                         <div class="field">
-                            <label for="q">Recherche</label>
-                            <input class="form-control" id="q" name="q" type="text" placeholder="Nom ou SKU" value="<?= h($filters['q']) ?>">
+                            <label for="q"><?= h(t('site.products.search')) ?></label>
+                            <input class="form-control" id="q" name="q" type="text" placeholder="<?= h(t('site.products.search_placeholder')) ?>" value="<?= h($filters['q']) ?>">
                         </div>
                         <div class="field">
-                            <label for="category">Categorie</label>
+                            <label for="category"><?= h(t('site.products.category')) ?></label>
                             <select class="form-control" id="category" name="category">
-                                <option value="">Toutes les categories</option>
+                                <option value=""><?= h(t('site.products.all_categories')) ?></option>
                                 <?php foreach ($categories as $cat): ?>
                                     <option value="<?= h($cat['slug']) ?>" <?= $filters['category'] === $cat['slug'] ? 'selected' : '' ?>>
                                         <?= h($cat['name']) ?>
@@ -56,16 +56,16 @@ require __DIR__ . '/layout_top.php';
 
                     <div class="grid grid--3">
                         <div class="field">
-                            <label for="availability">Disponibilite</label>
+                            <label for="availability"><?= h(t('site.products.availability')) ?></label>
                             <select class="form-control" id="availability" name="availability">
-                                <option value="">Toutes disponibilites</option>
+                                <option value=""><?= h(t('site.products.all_availabilities')) ?></option>
                                 <?php
                                 $avail = [
-                                    'in_stock' => 'En stock',
-                                    'out_of_stock' => 'Rupture de stock',
-                                    'backorder' => 'Sur commande',
-                                    'preorder' => 'Precommande',
-                                    'discontinued' => 'Arrete',
+                                    'in_stock' => t('catalog.avail.in_stock'),
+                                    'out_of_stock' => t('catalog.avail.out_of_stock'),
+                                    'backorder' => t('catalog.avail.backorder'),
+                                    'preorder' => t('catalog.avail.preorder'),
+                                    'discontinued' => t('catalog.avail.discontinued'),
                                 ];
                                 ?>
                                 <?php foreach ($avail as $k => $label): ?>
@@ -74,29 +74,29 @@ require __DIR__ . '/layout_top.php';
                             </select>
                         </div>
                         <div class="field">
-                            <label for="min_price">Prix min</label>
+                            <label for="min_price"><?= h(t('site.products.min_price')) ?></label>
                             <input class="form-control" id="min_price" name="min_price" type="number" step="0.01" placeholder="0.00" value="<?= h($filters['min_price']) ?>">
                         </div>
                         <div class="field">
-                            <label for="max_price">Prix max</label>
+                            <label for="max_price"><?= h(t('site.products.max_price')) ?></label>
                             <input class="form-control" id="max_price" name="max_price" type="number" step="0.01" placeholder="0.00" value="<?= h($filters['max_price']) ?>">
                         </div>
                     </div>
 
                     <div class="grid grid--2">
                         <div class="field">
-                            <label for="sort">Tri</label>
+                            <label for="sort"><?= h(t('site.products.sort')) ?></label>
                             <select class="form-control" id="sort" name="sort">
-                                <option value="relevance" <?= $filters['sort'] === 'relevance' ? 'selected' : '' ?>>Pertinence</option>
-                                <option value="price_asc" <?= $filters['sort'] === 'price_asc' ? 'selected' : '' ?>>Prix croissant</option>
-                                <option value="price_desc" <?= $filters['sort'] === 'price_desc' ? 'selected' : '' ?>>Prix decroissant</option>
-                                <option value="availability" <?= $filters['sort'] === 'availability' ? 'selected' : '' ?>>Disponibilite</option>
-                                <option value="new" <?= $filters['sort'] === 'new' ? 'selected' : '' ?>>Nouveautes</option>
+                                <option value="relevance" <?= $filters['sort'] === 'relevance' ? 'selected' : '' ?>><?= h(t('site.products.sort_relevance')) ?></option>
+                                <option value="price_asc" <?= $filters['sort'] === 'price_asc' ? 'selected' : '' ?>><?= h(t('site.products.sort_price_asc')) ?></option>
+                                <option value="price_desc" <?= $filters['sort'] === 'price_desc' ? 'selected' : '' ?>><?= h(t('site.products.sort_price_desc')) ?></option>
+                                <option value="availability" <?= $filters['sort'] === 'availability' ? 'selected' : '' ?>><?= h(t('site.products.sort_availability')) ?></option>
+                                <option value="new" <?= $filters['sort'] === 'new' ? 'selected' : '' ?>><?= h(t('site.products.sort_new')) ?></option>
                             </select>
                         </div>
                         <div class="actions">
-                                <button type="submit" class="btn btn--primary">Appliquer</button>
-                            <a class="btn btn--secondary" href="products.php">Reinitialiser</a>
+                                <button type="submit" class="btn btn--primary"><?= h(t('site.products.apply')) ?></button>
+                            <a class="btn btn--secondary" href="products.php"><?= h(t('site.products.reset')) ?></a>
                         </div>
                     </div>
                 </form>
@@ -105,7 +105,7 @@ require __DIR__ . '/layout_top.php';
 
         <article class="service-card">
             <div class="service-card__body">
-                <h2 class="service-card__title">Categories</h2>
+                <h2 class="service-card__title"><?= h(t('site.products.categories')) ?></h2>
                 <div class="service-card__text wrap">
                     <?php foreach ($categories as $cat): ?>
                         <a class="btn btn--secondary" href="<?= h(url_with_params('category.php', ['slug' => $cat['slug']])) ?>">
@@ -118,11 +118,11 @@ require __DIR__ . '/layout_top.php';
 
         <article class="service-card">
             <div class="service-card__body">
-                <h2 class="service-card__title">Resultats (<?= count($products) ?>)</h2>
+                <h2 class="service-card__title"><?= h(t('site.products.results', ['count' => count($products)])) ?></h2>
                 <?php if (!count($products)): ?>
-                    <p class="service-card__text">Aucun produit ne correspond a votre recherche.</p>
+                    <p class="service-card__text"><?= h(t('site.products.none')) ?></p>
                 <?php else: ?>
-                    <div class="services__grid services__grid--catalog" aria-label="Liste des produits">
+                    <div class="services__grid services__grid--catalog" aria-label="<?= h(t('site.products.list_label')) ?>">
                         <?php foreach ($products as $p): ?>
                             <article
                                 class="service-card"
@@ -141,9 +141,9 @@ require __DIR__ . '/layout_top.php';
                                         class="quick-view quick-view--catalog"
                                         type="button"
                                         data-quick-view
-                                        aria-label="Apercu rapide <?= h((string)$p['name']) ?>"
+                                        aria-label="<?= h(t('site.products.quick_view_for', ['name' => (string)$p['name']])) ?>"
                                     >
-                                        <i class="fas fa-eye" aria-hidden="true"></i> Apercu rapide
+                                        <i class="fas fa-eye" aria-hidden="true"></i> <?= h(t('site.products.quick_view')) ?>
                                     </button>
                                     <?php if (!empty($p['image'])): ?>
                                     <img
@@ -158,30 +158,23 @@ require __DIR__ . '/layout_top.php';
                                     <h3 class="service-card__title"><?= h($p['name']) ?></h3>
                                     <p class="service-card__subtitle"><?= h($p['short_description']) ?></p>
                                     <p class="service-card__text">
-                                        <strong>SKU:</strong> <?= h($p['sku']) ?><br>
-                                        <strong>Prix:</strong> <?= h(money((float)$p['price'], (string)$p['currency'])) ?><?= $p['unit'] ? ' / ' . h((string)$p['unit']) : '' ?><br>
+                                        <strong><?= h(t('site.products.sku')) ?> :</strong> <?= h($p['sku']) ?><br>
+                                        <strong><?= h(t('site.products.price')) ?> :</strong> <?= h(money((float)$p['price'], (string)$p['currency'])) ?><?= $p['unit'] ? ' / ' . h((string)$p['unit']) : '' ?><br>
                                         <?php
-                                        $availabilityLabel = match ((string)$p['availability']) {
-                                            'in_stock' => 'En stock',
-                                            'out_of_stock' => 'Rupture de stock',
-                                            'backorder' => 'Sur commande',
-                                            'preorder' => 'Precommande',
-                                            'discontinued' => 'Arrete',
-                                            default => (string)$p['availability'],
-                                        };
+                                        $availabilityLabel = $avail[(string)$p['availability']] ?? (string)$p['availability'];
                                         ?>
-                                        <strong>Disponibilite:</strong> <?= h($availabilityLabel) ?><?= $p['availability'] === 'in_stock' ? ' (' . h((string)$p['stock_qty']) . ')' : '' ?><br>
-                                        <strong>Livraison:</strong> <?= $p['shipping_eligible'] ? 'eligible' : 'non eligible' ?>
+                                        <strong><?= h(t('site.products.availability')) ?> :</strong> <?= h($availabilityLabel) ?><?= $p['availability'] === 'in_stock' ? ' (' . h((string)$p['stock_qty']) . ')' : '' ?><br>
+                                        <strong><?= h(t('site.products.shipping')) ?> :</strong> <?= h($p['shipping_eligible'] ? t('site.products.shipping_eligible') : t('site.products.shipping_not_eligible')) ?>
                                     </p>
                                     <div class="actions">
-                                        <a class="btn btn--secondary" href="<?= h(url_with_params('product.php', ['sku' => $p['sku']])) ?>">Details</a>
+                                        <a class="btn btn--secondary" href="<?= h(url_with_params('product.php', ['sku' => $p['sku']])) ?>"><?= h(t('site.products.details')) ?></a>
                                         <form method="post" action="cart.php" class="form-inline">
                                             <input type="hidden" name="_csrf" value="<?= h(csrf_token()) ?>">
                                             <input type="hidden" name="action" value="add">
                                             <input type="hidden" name="sku" value="<?= h($p['sku']) ?>">
                                             <input type="hidden" name="qty" value="1">
                                             <button class="btn btn--primary" type="submit" <?= ($p['availability'] === 'out_of_stock' || $p['availability'] === 'discontinued') ? 'disabled' : '' ?>>
-                                                Ajouter au panier
+                                                <?= h(t('site.products.add_to_cart')) ?>
                                             </button>
                                         </form>
                                     </div>
