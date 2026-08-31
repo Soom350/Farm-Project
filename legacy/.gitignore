@@ -1,0 +1,8 @@
+.env
+data/*.sqlite
+.data/uploads/
+data/mail.log
+vendor/
+.env.example
+c.txt
+data/.db_initialized

@@ -1,0 +1,11 @@
+{
+    "name": "timbuktu-farming/ecommerce",
+    "description": "Timbuktu Farming e-commerce",
+    "require": {
+        "php": ">=8.1",
+        "tecnickcom/tcpdf": "^6.7"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

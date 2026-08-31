@@ -1,74 +1,54 @@
-# Timbuktu Farming — Corporate Premium UI (Vanilla)
+# Timbuktu Farming (Laravel)
 
-This project is a **production-oriented** corporate premium website (agriculture + logistics) built with **HTML/CSS/Vanilla JS** and focused on:
+Boutique en ligne migrée du PHP procédural vers Laravel 12 + Blade. Le CSS et le JavaScript d’origine sont conservés. L’ancien code reste dans `legacy/` pour référence (il n’est plus servi en HTTP).
 
-- **UX & conversion**: clear CTAs, progressive disclosure on mobile, cart drawer
-- **Accessibility (WCAG-minded)**: skip link, focus visible, accessible dialogs, `prefers-reduced-motion`
-- **Performance**: lightweight hero slider (loads 1 image at a time), lazy-loading on non-critical images, reduced DOM work
+## Prérequis
 
-## Project structure
+- PHP 8.2+ avec les extensions `pdo_sqlite`, `sqlite3`, `zip`, `mbstring`, `openssl`
+- Composer
+- Node.js (uniquement si vous reconstruisez les assets Vite de Breeze)
 
-- `index.php`: page markup (sections, dialogs, cart drawer)
-- `style/index.css`: design tokens + components + sections
-- `script.js`: navigation (scrollspy + mobile menu) + hero background slider + signup dialog
-- `services.js`: Services scroll reveal + premium hover + mobile expand
-- `shop.js`: product quantity, product modal, cart drawer, toast (`aria-live`)
-- `assets/logo/`: brand assets (SVG)
-- `image/` + `logo_slide_img/`: content images
+Si `pdo_sqlite` ou `zip` n’apparaissent pas dans `php -m`, activez-les dans `php.ini` ou passez `-d extension=pdo_sqlite -d extension=sqlite3 -d extension=zip`.
 
-## Design system (CSS variables)
+## Installation locale
 
-Core tokens live in `:root` inside `style/index.css`.
+```bash
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --force
+php artisan db:seed
+php artisan serve
+```
 
-- **Base**: navy/charcoal/offwhite for a “Corporate Logistics Premium” look
-- **Accents**:
-  - `--color-brand-500` (green) for primary CTAs
-  - `--color-accent-500` (blue) for tech/logistics accents
-  - `--color-warm-500` optional highlight
+Le site est alors disponible sur `http://localhost:8000`. Le document root Apache/XAMPP doit pointer vers `public/`. Un `.htaccess` à la racine redirige aussi vers `public/` si le vhost est la racine du dépôt.
 
-## Our Services (UX pro)
+Si `php artisan serve` affiche « could not find driver » pour SQLite, les extensions `pdo_sqlite` et `sqlite3` ne sont pas chargées par le processus HTTP. Activez-les dans `php.ini`, ou lancez :
 
-- **Desktop**: scroll reveal (IntersectionObserver) + premium hover highlight (pointer-driven gradient)
-- **Mobile**: content is condensed and can be expanded via **progressive disclosure** using a button with `aria-expanded`
+```bash
+php -d extension=pdo_sqlite -d extension=sqlite3 -S 127.0.0.1:8000 -t public
+```
 
-## E-commerce UX (products + cart)
+## Compte admin (seeder)
 
-- **Product cards**: quantity stepper (+/−), Add to cart, Quick view
-- **Product modal**: accessible dialog, live total, stock clamp
-- **Cart drawer**: side panel with editable quantities, live total
-- **Toast**: `role="status"` + `aria-live="polite"` confirmation messages
+- E-mail : `admin.timbuktufarming@gmail.com`
+- Mot de passe (si le compte n’existe pas encore) : `AdminFarm!2026`
 
-## Accessibility notes
+## Import des données legacy
 
-- Skip link: `.skip-link` → `#main`
-- Focus visible: global `:focus-visible` ring
-- Dialogs:
-  - Signup: `#signup-dialog` (focus trap + ESC + click outside)
-  - Product modal: `#product-modal` (focus trap + ESC)
-  - Cart drawer: `#cart` (focus trap + ESC)
-- Reduced motion: `prefers-reduced-motion` disables heavy transitions where appropriate
+Si `legacy/data/app.sqlite` existe :
 
-## Logo assets (SVG)
+```bash
+php artisan legacy:import
+```
 
-Located in `assets/logo/`:
+Les mots de passe déjà hashés sont copiés tels quels (pas de re-hash).
 
-- `logo-lockup.svg`: icon + wordmark (header)
-- `logo-icon.svg`: icon-only (dialogs, small surfaces)
-- `logo-white.svg`: white lockup (footer)
-- `logo-black.svg`: dark lockup (light backgrounds)
-- `favicon.svg`: favicon
+## Stripe
 
-### Export PNG (transparent)
+Renseigner dans `.env` :
 
-SVG is the source of truth. To export PNGs:
+- `STRIPE_SECRET_KEY`
+- `STRIPE_PUBLISHABLE_KEY`
+- `STRIPE_WEBHOOK_SECRET`
 
-- **Inkscape**: File → Export PNG → choose size (e.g., 512×512), enable transparent background
-- **CLI** (if installed): `inkscape assets/logo/logo-icon.svg --export-type=png --export-width=512 --export-filename=assets/logo/logo-icon-512.png`
-
-## Production checklist
-
-- Replace placeholder product data (price/stock/images) with real values
-- Configure checkout endpoint / payment flow
-- Replace OG image with a dedicated share image if needed
-- Compress hero images (WebP/AVIF) and consider `srcset` for responsive images
-
+Webhook local : `POST /stripe/webhook` (CSRF désactivé sur cette route). En local, le mailer est `log` (lien de vérification dans `storage/logs/laravel.log`).

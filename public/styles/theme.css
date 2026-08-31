@@ -1,0 +1,117 @@
+:root {
+  /* ==========================================================================
+     Timbuktu Farming — Design tokens "Corporate Luxury & Agro-Tech"
+     Palette naturelle & haut de gamme : vert forêt, sauge, crème, terracotta.
+     ========================================================================== */
+
+  /* Couleurs primaires — vert forêt & sauge */
+  --color-primary:        #143622;   /* vert forêt profond & luxueux */
+  --color-primary-light:  #2E5036;   /* vert sauge profond */
+  --color-primary-subtle: #4E7C59;   /* sauge moderne */
+  --color-primary-bg:     #F0F5F1;   /* fond teinté sauge très doux */
+
+  /* Neutres naturels haut de gamme */
+  --color-bg:             #FBF9F5;   /* crème naturel réfléchi */
+  --color-surface:        #FFFFFF;   /* surfaces et cartes */
+  --color-surface-alt:    #F4EFF6;   /* fond alternatif */
+  --color-border:         #E5E0D5;   /* bordure naturelle très fine */
+  --color-border-strong:  #C8BFB0;   /* bordure accentuée */
+
+  /* Accent chaud — terracotta / miel gold */
+  --color-accent:         #C2703E;   /* terracotta riche */
+  --color-accent-dark:    #A0572C;   /* terracotta foncé */
+  --color-accent-light:   #F9ECE3;   /* terracotta très doux */
+  --color-gold:           #D4A359;   /* miel doré haut de gamme */
+
+  /* Texte */
+  --color-text:           #0F172A;   /* bleu/noir profond très lisible */
+  --color-text-secondary: #334155;   /* texte secondaire */
+  --color-text-muted:     #64748B;   /* texte discret */
+  --color-text-on-dark:   #FBF9F5;   /* texte sur fond sombre */
+  --color-text-on-dark-rgb: 251 249 245;
+
+  /* États sémantiques */
+  --color-success:        #16A34A;
+  --color-error:          #DC2626;
+  --color-warning:        #D97706;
+
+  /* Typographie Premium Tech & Luxury */
+  --font-heading: 'Outfit', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-body:    'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono:    'JetBrains Mono', monospace;
+
+  /* Tailles de police scale */
+  --text-xs:   0.75rem;
+  --text-sm:   0.875rem;
+  --text-base: 1rem;
+  --text-lg:   1.125rem;
+  --text-xl:   1.25rem;
+  --text-2xl:  1.5rem;
+  --text-3xl:  2rem;
+  --text-4xl:  2.75rem;
+
+  /* Espacements */
+  --space-1:  0.25rem;
+  --space-2:  0.5rem;
+  --space-3:  0.75rem;
+  --space-4:  1rem;
+  --space-6:  1.5rem;
+  --space-8:  2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+
+  /* Border radius — arrondis élégants */
+  --radius-sm:   10px;
+  --radius-md:   14px;
+  --radius-lg:   18px;
+  --radius-xl:   24px;
+  --radius-full: 9999px;
+
+  /* Ombres diffusives composées (Layered Shadows) */
+  --shadow-sm:  0 2px 4px rgba(15, 23, 42, 0.03), 0 4px 12px rgba(15, 23, 42, 0.04);
+  --shadow-md:  0 4px 8px rgba(15, 23, 42, 0.04), 0 12px 24px rgba(15, 23, 42, 0.06);
+  --shadow-lg:  0 8px 16px rgba(15, 23, 42, 0.05), 0 24px 48px rgba(15, 23, 42, 0.08);
+  --shadow-glow: 0 0 25px rgba(46, 80, 54, 0.18);
+
+  /* Transitions fluides 60fps */
+  --transition-fast:   150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base:   250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow:   400ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Layout */
+  --container-sm:  640px;
+  --container-md:  768px;
+  --container-lg:  1024px;
+  --container-xl:  1280px;
+  --container-2xl: 1440px;
+
+  /* Z-index */
+  --z-base:    0;
+  --z-raised:  10;
+  --z-overlay: 100;
+  --z-modal:   200;
+  --z-toast:   300;
+  --z-nav:     400;
+
+  /* RGB (alpha / dégradés) */
+  --color-primary-rgb:       20 54 34;
+  --color-primary-light-rgb: 46 80 54;
+  --color-accent-rgb:        194 112 62;
+  --color-text-rgb:          15 23 42;
+  --color-warm-rgb:          194 112 62;
+
+  /* Layout composants */
+  --gutter:     clamp(var(--space-4), 4vw, 4.375rem);
+  --section-py: clamp(var(--space-12), 7vw, 6.25rem);
+
+  /* UI composants */
+  --focus-ring: 0 0 0 3px rgba(46, 80, 54, 0.25);
+  --btn-secondary-bg: var(--color-surface);
+  --btn-secondary-border: var(--color-border);
+  --btn-secondary-hover-bg: var(--color-primary-bg);
+  --color-error-bg: rgba(220, 38, 38, 0.08);
+  --color-success-bg: rgba(22, 163, 74, 0.10);
+  --color-warning-bg: rgba(217, 119, 6, 0.10);
+}
+
