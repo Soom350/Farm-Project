@@ -42,9 +42,50 @@ class CartTest extends TestCase
             ->assertOk();
     }
 
-    private function makeProduct(): Product
+    public function test_update_removes_out_of_stock_product(): void
     {
-        return Product::query()->create([
+        $product = $this->makeProduct(['sku' => 'TF-OOS', 'product_id' => 'p-oos', 'availability' => 'out_of_stock', 'stock_qty' => 0]);
+        session(['cart' => [$product->sku => 1]]);
+
+        $this->post('/cart', [
+            'action' => 'update',
+            'sku' => $product->sku,
+            'qty' => 5,
+        ])->assertRedirect(route('cart'));
+
+        $this->assertArrayNotHasKey($product->sku, session('cart', []));
+    }
+
+    public function test_update_rejects_in_stock_product_with_zero_stock(): void
+    {
+        $product = $this->makeProduct(['sku' => 'TF-ZERO', 'product_id' => 'p-zero', 'stock_qty' => 0]);
+        session(['cart' => [$product->sku => 1]]);
+
+        $this->post('/cart', [
+            'action' => 'update',
+            'sku' => $product->sku,
+            'qty' => 8,
+        ])->assertRedirect(route('cart'));
+
+        $this->assertArrayNotHasKey($product->sku, session('cart', []));
+    }
+
+    public function test_update_clamps_quantity_to_available_stock(): void
+    {
+        $product = $this->makeProduct(['sku' => 'TF-CLAMP', 'product_id' => 'p-clamp', 'stock_qty' => 3]);
+
+        $this->post('/cart', [
+            'action' => 'update',
+            'sku' => $product->sku,
+            'qty' => 10,
+        ])->assertRedirect(route('cart'));
+
+        $this->assertSame(3, session('cart')[$product->sku]);
+    }
+
+    private function makeProduct(array $overrides = []): Product
+    {
+        return Product::query()->create(array_merge([
             'product_id' => 'p-test-1',
             'sku' => 'TF-TEST-1',
             'name' => 'Okra test',
@@ -60,6 +101,6 @@ class CartTest extends TestCase
             'shipping_eligible' => true,
             'weight_kg' => 1.0,
             'status' => 'active',
-        ]);
+        ], $overrides));
     }
 }

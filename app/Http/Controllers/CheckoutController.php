@@ -156,7 +156,7 @@ class CheckoutController extends Controller
             ]);
         }
 
-        if ($status === 'paid') {
+        if (! $useStripe) {
             $this->cart->clear();
         }
         session(['_last_order_ref' => $order->order_ref]);

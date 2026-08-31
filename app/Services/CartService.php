@@ -64,8 +64,7 @@ class CartService
 
         $current = $this->raw();
         $existing = (int) ($current[$sku] ?? 0);
-        $max = $product->maxQty();
-        $next = min($existing + $qty, $max > 0 ? $max : $existing);
+        $next = $this->allowedQty($product, $existing + $qty);
 
         if ($next <= 0) {
             unset($current[$sku]);
@@ -92,15 +91,12 @@ class CartService
         }
 
         $product = Product::query()->where('sku', $sku)->first();
-        if (! $product) {
+        $next = $product ? $this->allowedQty($product, $qty) : 0;
+        if ($next <= 0) {
             unset($current[$sku]);
-            $this->setRaw($current);
-
-            return;
+        } else {
+            $current[$sku] = $next;
         }
-
-        $max = $product->maxQty();
-        $current[$sku] = min($qty, $max > 0 ? $max : $qty);
         $this->setRaw($current);
     }
 
@@ -115,6 +111,10 @@ class CartService
         foreach ($this->raw() as $sku => $qty) {
             $product = Product::query()->where('sku', $sku)->first();
             if (! $product) {
+                continue;
+            }
+            $qty = $this->allowedQty($product, $qty);
+            if ($qty <= 0) {
                 continue;
             }
             $catalog = $product->toCatalogArray();
@@ -176,17 +176,29 @@ class CartService
                 }
                 continue;
             }
-            if (! $product->isPurchasable()) {
+            $qty = $this->allowedQty($product, $qty);
+            if ($qty <= 0) {
                 continue;
             }
-
-            $max = $product->maxQty();
-            $qty = min($qty, $max > 0 ? $max : $qty);
             $rawCart[$product->sku] = $qty;
         }
 
         $this->setRaw($rawCart);
 
         return $errors;
+    }
+
+    private function allowedQty(Product $product, int $qty): int
+    {
+        if ($qty <= 0 || ! $product->isPurchasable()) {
+            return 0;
+        }
+
+        $max = $product->maxQty();
+        if ($max <= 0) {
+            return 0;
+        }
+
+        return min($qty, $max);
     }
 }

@@ -20,8 +20,16 @@ class OrderController extends Controller
         $orders = Order::query()->with('user')
             ->when($status !== '', fn ($query) => $query->where('status', $status))
             ->when($q !== '', function ($query) use ($q) {
-                $query->where('order_ref', 'like', '%'.$q.'%')
-                    ->orWhereHas('user', fn ($u) => $u->where('email', 'like', '%'.$q.'%')->orWhere('full_name', 'like', '%'.$q.'%'));
+                $term = '%'.$q.'%';
+                $query->where(function ($inner) use ($term) {
+                    $inner->where('order_ref', 'like', $term)
+                        ->orWhereHas('user', function ($u) use ($term) {
+                            $u->where(function ($userQuery) use ($term) {
+                                $userQuery->where('email', 'like', $term)
+                                    ->orWhere('full_name', 'like', $term);
+                            });
+                        });
+                });
             })
             ->orderByDesc('id')
             ->paginate(20)
