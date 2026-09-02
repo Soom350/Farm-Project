@@ -1,0 +1,3 @@
+AddType text/css .css
+AddType application/javascript .js
+AddCharset UTF-8 .css .js .html .php

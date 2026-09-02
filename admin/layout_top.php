@@ -21,14 +21,7 @@ $layoutPageSlug = 'admin-' . strtolower((string)preg_replace('/[^a-z0-9-]+/i', '
     <meta name="description" content="<?= h($pageDescription) ?>">
     <?= csrf_meta_tag() ?>
 
-    <link rel="icon" href="<?= h(app_url('assets/logo/favicon.svg')) ?>" type="image/svg+xml">
-    <link rel="stylesheet" href="<?= h(app_url('styles/globals.css')) ?>">
-    <link rel="stylesheet" href="<?= h(app_url('style/index.css')) ?>">
-    <link rel="stylesheet" href="<?= h(app_url('style/pages.css')) ?>">
-    <link rel="stylesheet" href="<?= h(app_url('styles/components.css')) ?>">
-    <link rel="stylesheet" href="<?= h(app_url('styles/responsive.css')) ?>">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"></noscript>
+    <?php app_print_head_assets(); ?>
     <title><?= h($pageTitle) ?></title>
 </head>
 <body id="page-<?= h($layoutPageSlug) ?>" class="page page--admin page--<?= h($layoutPageSlug) ?>">
