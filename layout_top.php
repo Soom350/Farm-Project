@@ -50,17 +50,7 @@ $navCurrent = static function (bool $active): string {
     <meta name="description" content="<?= h($pageDescription) ?>">
     <?= csrf_meta_tag() ?>
 
-    <link rel="icon" href="<?= h(app_url('assets/logo/favicon.svg')) ?>" type="image/svg+xml">
-    <link rel="stylesheet" href="<?= h(app_url('styles/globals.css')) ?>">
-    <link rel="stylesheet" href="<?= h(app_url('style/index.css')) ?>">
-    <link rel="stylesheet" href="<?= h(app_url('style/pages.css')) ?>">
-    <link rel="stylesheet" href="<?= h(app_url('styles/components.css')) ?>">
-    <link rel="stylesheet" href="<?= h(app_url('styles/responsive.css')) ?>">
-    <!-- Non-render-blocking icons (brief FOUC acceptable vs blocking main thread on mobile) -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"></noscript>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <?php app_print_head_assets(); ?>
     <title><?= h($pageTitle) ?></title>
 </head>
 <body id="page-<?= h($layoutPageSlug) ?>" class="page page--<?= h($layoutPageSlug) ?>">
@@ -80,7 +70,7 @@ $navCurrent = static function (bool $active): string {
                 <span class="cart-count" data-cart-count aria-hidden="true">0</span>
             </button>
             <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Afficher/masquer la navigation">
-                <i class="fas fa-bars" aria-hidden="true"></i>
+                <span class="nav-toggle__icon" aria-hidden="true"></span>
             </button>
             <ul id="site-nav" class="site-nav">
                 <li class="nav-item nav-item--home"><a class="nav-link" href="<?= h(app_url('index.php')) ?>">Accueil</a></li>

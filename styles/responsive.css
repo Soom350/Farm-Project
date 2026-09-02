@@ -96,6 +96,32 @@ header.site-header > .container {
   flex-shrink: 0;
 }
 
+.nav-toggle__icon {
+  display: block;
+  width: 18px;
+  height: 2px;
+  background: currentColor;
+  box-shadow: 0 -6px 0 currentColor, 0 6px 0 currentColor;
+  transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+header.site-header.is-nav-open .nav-toggle__icon,
+header.is-nav-open .nav-toggle__icon {
+  background: transparent;
+  box-shadow: none;
+  transform: rotate(45deg);
+}
+
+header.site-header.is-nav-open .nav-toggle__icon::after,
+header.is-nav-open .nav-toggle__icon::after {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 2px;
+  background: currentColor;
+  transform: rotate(-90deg);
+}
+
 .site-nav {
   order: 3;
   display: none;
@@ -575,6 +601,12 @@ body.page .nav-cart {
   min-height: auto;
   padding: 0;
   gap: 4px;
+}
+
+body.page .nav-toggle {
+  background: rgb(255 255 255 / 0.1);
+  border-color: rgb(255 255 255 / 0.24);
+  color: #efe7d6;
 }
 
 body.page .nav-cart__label {
@@ -1930,5 +1962,48 @@ body.page--auth-verify-required .service-card__text.mt-2 {
 
   body.page--auth-reset-password .form .grid.grid--2 {
     gap: 10px;
+  }
+}
+
+/* —— Filet de sécurité mobile (toutes pages) —— */
+@media (max-width: 767px) {
+  .grid--2,
+  .grid--3,
+  .form .grid--2,
+  .form .grid--3,
+  .footer-top,
+  .footer-form {
+    grid-template-columns: 1fr;
+  }
+
+  img,
+  video,
+  iframe,
+  table {
+    max-width: 100%;
+  }
+
+  table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .page-main,
+  .services,
+  .container {
+    min-width: 0;
+  }
+
+  body.page .header-right-content {
+    padding-inline: 10px;
+  }
+
+  .wix-side-badge,
+  .wix-chat-fab {
+    display: none;
+  }
+
+  .admin-sidebar__list {
+    grid-template-columns: 1fr;
   }
 }
