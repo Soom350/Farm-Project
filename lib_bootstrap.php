@@ -7,13 +7,15 @@ declare(strict_types=1);
 // - Helpers output (XSS-safe)
 
 if (session_status() !== PHP_SESSION_ACTIVE) {
-    // Reasonable session cookie (to adapt in prod with HTTPS).
+    // HTTPS behind ngrok / reverse proxies uses X-Forwarded-Proto.
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
     session_set_cookie_params([
         'lifetime' => 0,
         'path' => '/',
         'httponly' => true,
         'samesite' => 'Lax',
-        'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+        'secure' => $https,
     ]);
     session_start();
 }
@@ -57,44 +59,45 @@ function h(string $value): string
 /**
  * Base URL path of this project relative to the web server document root.
  *
+ * SCRIPT_NAME is preferred so reverse proxies / ngrok keep the public URL path.
+ *
  * Examples:
  * - If DOCUMENT_ROOT = C:\Sites and project is C:\Sites\Farm_project → "/Farm_project"
  * - If project is served as document root → ""
  */
 function app_base_path(): string
 {
-    $docRoot = (string)($_SERVER['DOCUMENT_ROOT'] ?? '');
-    $docRoot = rtrim(str_replace('\\', '/', $docRoot), '/');
+    static $cached = null;
+    if ($cached !== null) {
+        return $cached;
+    }
 
-    // lib_bootstrap.php lives in the project root folder
     $projectRoot = realpath(__DIR__) ?: __DIR__;
     $projectRoot = rtrim(str_replace('\\', '/', $projectRoot), '/');
 
-    if ($docRoot !== '' && str_starts_with($projectRoot, $docRoot)) {
-        $rel = substr($projectRoot, strlen($docRoot));
-        $rel = '/' . ltrim((string)$rel, '/');
-        return $rel === '/' ? '' : $rel;
-    }
-
-    // Fallback: map filesystem path to URL path using SCRIPT_FILENAME + SCRIPT_NAME
-    $scriptFilename = (string)($_SERVER['SCRIPT_FILENAME'] ?? '');
-    $scriptFilename = str_replace('\\', '/', $scriptFilename);
+    $scriptFilename = str_replace('\\', '/', (string)($_SERVER['SCRIPT_FILENAME'] ?? ''));
     $scriptName = str_replace('\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? ''));
 
     if ($scriptFilename !== '' && $scriptName !== '' && str_starts_with($scriptFilename, $projectRoot . '/')) {
         $relFs = substr($scriptFilename, strlen($projectRoot)); // e.g. "/auth/login.php"
         $relFs = str_replace('\\', '/', (string)$relFs);
         if ($relFs !== '' && str_ends_with($scriptName, $relFs)) {
-            $base = substr($scriptName, 0, -strlen($relFs));
-            $base = rtrim((string)$base, '/');
-            return $base;
+            $cached = rtrim((string)substr($scriptName, 0, -strlen($relFs)), '/');
+            return $cached;
         }
     }
 
-    // Last resort: best effort based on script directory (may be too deep)
-    $scriptName = str_replace('\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? ''));
+    $docRoot = rtrim(str_replace('\\', '/', (string)($_SERVER['DOCUMENT_ROOT'] ?? '')), '/');
+    if ($docRoot !== '' && str_starts_with($projectRoot, $docRoot)) {
+        $rel = substr($projectRoot, strlen($docRoot));
+        $rel = '/' . ltrim((string)$rel, '/');
+        $cached = $rel === '/' ? '' : $rel;
+        return $cached;
+    }
+
     $dir = rtrim(str_replace('\\', '/', dirname($scriptName)), '/');
-    return $dir === '' ? '' : $dir;
+    $cached = ($dir === '' || $dir === '/') ? '' : $dir;
+    return $cached;
 }
 
 /** Build a URL within this project (handles subfolders). */
@@ -102,6 +105,112 @@ function app_url(string $path): string
 {
     $base = app_base_path();
     return ($base !== '' ? $base : '') . '/' . ltrim($path, '/');
+}
+
+function app_host_is_tunnel(): bool
+{
+    $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? ''));
+    $forwarded = strtolower((string)($_SERVER['HTTP_X_FORWARDED_HOST'] ?? ''));
+    foreach ([$host, $forwarded] as $value) {
+        if ($value !== '' && (str_contains($value, 'ngrok') || str_contains($value, 'loca.lt'))) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/** Cache-bust static assets so Safari/ngrok never reuse an interstitial HTML response as CSS/JS. */
+function app_asset_url(string $path): string
+{
+    $url = app_url($path);
+    $full = __DIR__ . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, ltrim($path, '/'));
+    if (is_file($full)) {
+        $url .= (str_contains($url, '?') ? '&' : '?') . 'v=' . filemtime($full);
+    }
+    return $url;
+}
+
+/** Stylesheets loaded as <link> (theme.css is inlined in the head). */
+function app_linked_stylesheet_paths(): array
+{
+    return [
+        'styles/globals.css',
+        'style/index.css',
+        'style/pages.css',
+        'styles/components.css',
+        'styles/responsive.css',
+    ];
+}
+
+function app_print_head_assets(): void
+{
+    echo '<link rel="icon" href="' . h(app_asset_url('assets/logo/favicon.svg')) . '" type="image/svg+xml">' . "\n";
+    echo '<link rel="preconnect" href="https://fonts.googleapis.com">' . "\n";
+    echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' . "\n";
+    echo '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@400;500;600&display=swap">' . "\n";
+
+    $themePath = __DIR__ . DIRECTORY_SEPARATOR . 'styles' . DIRECTORY_SEPARATOR . 'theme.css';
+    if (is_file($themePath)) {
+        $theme = (string)file_get_contents($themePath);
+        $theme = str_ireplace(['</style', '<script'], ['<\\/style', '&lt;script'], $theme);
+        echo '<style id="app-theme">' . $theme . "</style>\n";
+    }
+
+    foreach (app_linked_stylesheet_paths() as $path) {
+        echo '<link rel="stylesheet" href="' . h(app_asset_url($path)) . '">' . "\n";
+    }
+
+    echo '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">' . "\n";
+    app_print_css_recovery();
+}
+
+/**
+ * If a tunnel (ngrok) or Safari cached an HTML warning as CSS, reload stylesheets
+ * with the skip header and inject them inline.
+ */
+function app_print_css_recovery(): void
+{
+    $hrefs = array_map(static fn(string $path): string => app_asset_url($path), app_linked_stylesheet_paths());
+    $json = json_encode($hrefs, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    if (!is_string($json)) {
+        return;
+    }
+    echo <<<HTML
+<script>
+(function () {
+  var hrefs = {$json};
+  var injected = false;
+  function cssMissing() {
+    var v = getComputedStyle(document.documentElement).getPropertyValue('--app-css-loaded');
+    return !String(v || '').trim();
+  }
+  function recover() {
+    if (injected || !cssMissing()) return;
+    injected = true;
+    hrefs.forEach(function (href) {
+      var url = href + (href.indexOf('?') >= 0 ? '&' : '?') + 'ngrok-skip-browser-warning=1';
+      fetch(url, { credentials: 'same-origin', headers: { 'ngrok-skip-browser-warning': '1' } })
+        .then(function (r) { return r.text(); })
+        .then(function (css) {
+          if (!css || /\\s*<(!DOCTYPE|html|head|body)\\b/i.test(css)) return;
+          var s = document.createElement('style');
+          s.setAttribute('data-css-recover', href);
+          s.textContent = css;
+          document.head.appendChild(s);
+        })
+        .catch(function () {});
+    });
+  }
+  if (document.readyState === 'complete') recover();
+  else window.addEventListener('load', recover);
+  setTimeout(recover, 400);
+})();
+</script>
+HTML;
+}
+
+if (!headers_sent() && app_host_is_tunnel()) {
+    header('Cache-Control: no-store');
 }
 
 function url_with_params(string $path, array $params = []): string

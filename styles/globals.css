@@ -1,6 +1,5 @@
-@import url('theme.css');
-
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@400;500;600&display=swap');
+/* Theme tokens are inlined in the document head (not @import) so Safari/ngrok
+   cannot block the rest of this file on a failed Google Fonts or theme request. */
 
 /* Reset */
 *,
@@ -14,6 +13,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  --app-css-loaded: 1;
 }
 
 body {
