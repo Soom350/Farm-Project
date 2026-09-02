@@ -22,18 +22,7 @@ $homeNext = safe_next_url(current_url_path());
     <meta property="og:image" content="image/divaris-shirichena-xZqfw-VXnYE-unsplash.jpg">
     <meta name="twitter:card" content="summary_large_image">
 
-    <!-- Favicon -->
-    <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
-
-    <link rel="stylesheet" href="<?= h(app_url('styles/globals.css')) ?>">
-    <link rel="stylesheet" href="<?= h(app_url('style/index.css')) ?>">
-    <link rel="stylesheet" href="<?= h(app_url('style/pages.css')) ?>">
-    <link rel="stylesheet" href="<?= h(app_url('styles/components.css')) ?>">
-    <link rel="stylesheet" href="<?= h(app_url('styles/responsive.css')) ?>">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"></noscript>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <?php app_print_head_assets(); ?>
     <title>Timbuktu Farming | Produits frais et de saison</title>
 </head>
 <body id="top" class="page page--home">
@@ -588,6 +577,6 @@ $homeNext = safe_next_url(current_url_path());
     <?php $footerHomeHref = '#top'; require __DIR__ . '/footer.php'; ?>
     <div class="wix-side-badge" aria-hidden="true">STORE</div>
     <button class="wix-chat-fab" type="button" aria-label="Open chat">💬</button>
-    <script src="script.js" defer></script>
+    <script src="<?= h(app_asset_url('script.js')) ?>" defer></script>
 </body>
 </html>

@@ -56,7 +56,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
 
 <?php require __DIR__ . '/footer.php'; ?>
-<script src="<?= h(app_url('script.js')) ?>" defer></script>
+<script src="<?= h(app_asset_url('script.js')) ?>" defer></script>
 </body>
 </html>
 
