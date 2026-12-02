@@ -11,6 +11,29 @@ class CartTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_cart_page_remove_button_uses_product_name(): void
+    {
+        $product = $this->makeProduct();
+        session(['cart' => [$product->sku => 1]]);
+
+        $this->get('/cart')
+            ->assertOk()
+            ->assertSee('>Retirer '.$product->name.'<', false)
+            ->assertDontSee('>Retirer :name<', false);
+    }
+
+    public function test_cart_page_shows_selected_product_image(): void
+    {
+        $product = $this->makeProduct(['image' => 'logo_slide_img/okra-raw.jpg']);
+        session(['cart' => [$product->sku => 1]]);
+
+        $this->get('/cart')
+            ->assertOk()
+            ->assertSee('cart-line__img', false)
+            ->assertSee('logo_slide_img/okra-raw.jpg', false)
+            ->assertSee('alt="'.$product->name.'"', false);
+    }
+
     public function test_guest_can_sync_cart_to_session(): void
     {
         $product = $this->makeProduct();

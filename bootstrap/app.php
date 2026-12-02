@@ -13,6 +13,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trustProxies(at: '*');
+
         $middleware->web(append: [
             SetLocale::class,
         ]);
@@ -21,8 +23,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => EnsureUserIsAdmin::class,
         ]);
 
-        $middleware->redirectGuestsTo(fn () => route('login'));
-        $middleware->redirectUsersTo(fn () => route('account'));
+        $middleware->redirectGuestsTo(fn () => route('login', absolute: false));
+        $middleware->redirectUsersTo(fn () => route('account', absolute: false));
 
         $middleware->validateCsrfTokens(except: [
             'stripe/webhook',

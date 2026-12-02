@@ -9,7 +9,7 @@
     </header>
     @if($cart['qty_total'] <= 0)
         <article class="service-card"><div class="service-card__body">
-            <p>{{ __('site.checkout.empty') }}</p>
+            <p>{{ $errors['order'] ?? __('site.checkout.empty') }}</p>
             <a class="btn btn--primary" href="{{ route('products') }}">{{ __('site.cart_page.browse') }}</a>
         </div></article>
     @else
@@ -61,16 +61,20 @@
                 <div class="field">
                     <label>{{ __('site.checkout.payment') }}</label>
                     <select class="form-control" name="payment_method">
-                        <option value="card" @selected($values['payment_method']==='card')>Carte / Stripe</option>
-                        <option value="bank_transfer" @selected($values['payment_method']==='bank_transfer')>Virement bancaire</option>
-                        <option value="wallet" @selected($values['payment_method']==='wallet')>Portefeuille</option>
+                        @if($stripeActive)
+                            <option value="card" @selected($values['payment_method']==='card')>{{ __('site.checkout.card') }} / Stripe</option>
+                            <option value="wallet" @selected($values['payment_method']==='wallet')>{{ __('site.checkout.wallet') }}</option>
+                        @endif
+                        <option value="bank_transfer" @selected($values['payment_method']==='bank_transfer')>{{ __('site.checkout.bank_transfer') }}</option>
                     </select>
+                    @if($stripeActive)
+                        <p class="muted">{{ __('site.checkout.stripe_help') }}</p>
+                    @else
+                        <p class="muted">{{ __('site.checkout.stripe_unavailable') }}</p>
+                    @endif
                 </div>
-                @unless($stripeActive)
-                    <div class="field"><label>Last 4</label><input class="form-control" name="card_last4" value="{{ $values['card_last4'] }}" maxlength="4"></div>
-                @endunless
-                <label class="footer-checkbox"><input type="checkbox" name="accept_terms" value="1" @checked($values['accept_terms'])> {{ __('site.checkout.accept_terms') }}</label>
-                <label class="footer-checkbox"><input type="checkbox" name="accept_privacy" value="1" @checked($values['accept_privacy'])> {{ __('site.checkout.accept_privacy') }}</label>
+                <label class="field--checkbox checkout-checkbox"><input type="checkbox" name="accept_terms" value="1" @checked($values['accept_terms'])> {{ __('site.checkout.accept_terms') }}</label>
+                <label class="field--checkbox checkout-checkbox"><input type="checkbox" name="accept_privacy" value="1" @checked($values['accept_privacy'])> {{ __('site.checkout.accept_privacy') }}</label>
                 <div class="actions"><button class="btn btn--primary" type="submit">{{ __('site.checkout.confirm') }}</button></div>
             </form>
         </div></article>

@@ -31,19 +31,15 @@ class AuthenticatedSessionController extends Controller
         $request->authenticate();
         $request->session()->regenerate();
 
-        $user = $request->user();
-        $intended = $request->session()->get('url.intended', route('account'));
-        if (is_string($intended) && str_contains($intended, 'checkout') && $user && ! $user->hasVerifiedEmail()) {
-            return redirect()->route('verification.notice');
-        }
-
         return redirect()->intended(route('account'));
     }
 
     public function destroy(Request $request): RedirectResponse
     {
         Auth::guard('web')->logout();
+        $adminSession = $request->session()->only([Auth::guard('admin')->getName(), 'admin_supabase_access_token']);
         $request->session()->invalidate();
+        $request->session()->put($adminSession);
         $request->session()->regenerateToken();
 
         return redirect()->route('home');

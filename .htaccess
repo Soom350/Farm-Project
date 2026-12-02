@@ -1,11 +1,17 @@
 <IfModule mod_rewrite.c>
+    Options -MultiViews
     RewriteEngine On
 
-    # Ne pas réécrire les requêtes déjà dans public/
+    # Laisser les requêtes déjà routées vers public intactes.
     RewriteRule ^public/ - [L]
 
-    # Tout le reste passe par le front controller Laravel
+    # Servir les assets réellement présents dans public/.
+    RewriteCond %{DOCUMENT_ROOT}/Farm-Project/public/$1 -f [OR]
+    RewriteCond %{DOCUMENT_ROOT}/Farm-Project/public/$1 -d
     RewriteRule ^(.*)$ public/$1 [L]
+
+    # Toutes les autres URL passent par le routeur Laravel.
+    RewriteRule ^ public/index.php [L]
 </IfModule>
 
 DirectoryIndex public/index.php

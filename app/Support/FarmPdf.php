@@ -39,7 +39,7 @@ class FarmPdf extends \TCPDF
         $this->SetY(-12);
         $this->SetFont('helvetica', '', 8);
         $this->SetTextColor(...self::COLOR_MUTED);
-        $this->Cell(0, 5, 'Genere automatiquement le ' . $this->generatedAt, 0, 0, 'L');
+        $this->Cell(125, 5, 'Genere automatiquement le ' . $this->generatedAt, 0, 0, 'L');
         $this->Cell(0, 5, 'Page ' . $this->getAliasNumPage() . ' / ' . $this->getAliasNbPages(), 0, 0, 'R');
     }
 
@@ -56,6 +56,7 @@ class FarmPdf extends \TCPDF
         $this->SetFont('helvetica', '', 9);
         $this->SetTextColor(...self::COLOR_TEXT);
         foreach ($left as $line) {
+            $this->SetX($x);
             $this->MultiCell($width, 4.5, $line, 0, 'L', false, 1);
         }
 
@@ -67,6 +68,7 @@ class FarmPdf extends \TCPDF
         $this->SetFont('helvetica', '', 9);
         $this->SetTextColor(...self::COLOR_TEXT);
         foreach ($right as $line) {
+            $this->SetX($x + $width + 10);
             $this->MultiCell($width, 4.5, $line, 0, 'L', false, 1);
         }
 
@@ -92,64 +94,42 @@ class FarmPdf extends \TCPDF
      */
     public function renderDataTable(array $headers, array $rows, array $widths, array $aligns): void
     {
-        $this->SetFont('helvetica', 'B', 8);
-        $this->SetFillColor(...self::COLOR_PRIMARY);
-        $this->SetTextColor(255, 255, 255);
+        $this->setCellPaddings(1.5, 1, 1.5, 1);
+        $headerNeeded = true;
 
-        foreach ($headers as $i => $header) {
-            $this->Cell($widths[$i], 7, $header, 1, 0, $aligns[$i] ?? 'L', true);
-        }
-        $this->Ln();
-
-        $this->SetFont('helvetica', '', 8);
-        $this->SetTextColor(...self::COLOR_TEXT);
-        $fill = false;
-
-        foreach ($rows as $row) {
-            $lineHeight = 6;
+        foreach ($rows as $index => $row) {
+            $this->SetFont('helvetica', '', 8);
+            $height = 7.0;
             foreach ($row as $i => $cell) {
-                $nb = $this->getNumLines((string)$cell, $widths[$i]);
-                $lineHeight = max($lineHeight, $nb * 5);
+                $height = max($height, $this->getStringHeight($widths[$i], (string) $cell, false, true, '', 1));
             }
 
-            if ($this->GetY() + $lineHeight > ($this->getPageHeight() - 20)) {
+            if ($this->GetY() + $height + ($headerNeeded ? 7 : 0) > $this->getPageHeight() - 19) {
                 $this->AddPage();
+                $headerNeeded = true;
+            }
+            if ($headerNeeded) {
                 $this->SetFont('helvetica', 'B', 8);
                 $this->SetFillColor(...self::COLOR_PRIMARY);
                 $this->SetTextColor(255, 255, 255);
                 foreach ($headers as $i => $header) {
-                    $this->Cell($widths[$i], 7, $header, 1, 0, $aligns[$i] ?? 'L', true);
+                    $this->Cell($widths[$i], 7, $header, 1, 0, $aligns[$i], true);
                 }
-                $this->Ln();
-                $this->SetFont('helvetica', '', 8);
-                $this->SetTextColor(...self::COLOR_TEXT);
+                $this->Ln(7);
+                $headerNeeded = false;
             }
 
-            $xStart = $this->GetX();
-            $yStart = $this->GetY();
-            $maxY = $yStart;
-
+            $this->SetFont('helvetica', '', 8);
+            $this->SetTextColor(...self::COLOR_TEXT);
+            $this->SetFillColor(...self::COLOR_ROW_ALT);
+            $x = $this->GetX();
+            $y = $this->GetY();
             foreach ($row as $i => $cell) {
-                $this->SetXY($xStart + array_sum(array_slice($widths, 0, $i)), $yStart);
-                $this->MultiCell(
-                    $widths[$i],
-                    5,
-                    (string)$cell,
-                    1,
-                    $aligns[$i] ?? 'L',
-                    $fill,
-                    0
-                );
-                $maxY = max($maxY, $this->GetY());
+                $this->MultiCell($widths[$i], $height, (string) $cell, 1, $aligns[$i],
+                    $index % 2 === 1, 0, $x, $y);
+                $x += $widths[$i];
             }
-
-            $this->SetY($maxY);
-            $fill = !$fill;
-            if ($fill) {
-                $this->SetFillColor(...self::COLOR_ROW_ALT);
-            } else {
-                $this->SetFillColor(255, 255, 255);
-            }
+            $this->SetY($y + $height);
         }
 
         $this->Ln(2);
@@ -159,7 +139,10 @@ class FarmPdf extends \TCPDF
     public function renderTotalsBlock(array $lines): void
     {
         $this->SetFont('helvetica', '', 9);
-        $widthLabel = 120;
+        if ($this->GetY() + count($lines) * 6 > $this->getPageHeight() - 19) {
+            $this->AddPage();
+        }
+        $widthLabel = 140;
         $widthValue = 50;
 
         foreach ($lines as $line) {

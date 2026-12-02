@@ -19,6 +19,7 @@
                     @foreach($totals['items'] as $it)
                         @php($p = $it['product'])
                         <article class="cart-line">
+                            <img class="cart-line__img" src="{{ asset_or_placeholder($p['image'] ?? '') }}" alt="{{ $p['name'] }}" width="72" height="72" loading="lazy">
                             <div class="cart-line__info">
                                 <h3 class="cart-line__title">{{ $p['name'] }}</h3>
                                 <p class="cart-line__meta">{{ money((float)$p['price'], $p['currency']) }} × {{ $it['qty'] }}</p>
@@ -36,7 +37,7 @@
                                     @csrf
                                     <input type="hidden" name="action" value="remove">
                                     <input type="hidden" name="sku" value="{{ $p['sku'] }}">
-                                    <button class="btn btn--secondary btn--sm" type="submit">{{ __('site.cart.remove') }}</button>
+                                    <button class="btn btn--secondary btn--sm" type="submit">{{ __('site.cart.remove', ['name' => $p['name']]) }}</button>
                                 </form>
                             </div>
                         </article>

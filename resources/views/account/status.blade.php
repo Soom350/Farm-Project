@@ -12,7 +12,8 @@
     <article class="service-card">
         <div class="service-card__body">
             <h2 class="service-card__title">{{ __('site.status.search') }}</h2>
-            <form method="get" action="{{ route('order.status') }}" class="actions actions--end">
+            <form method="post" action="{{ route('order.status') }}" class="actions actions--end">
+                @csrf
                 <div class="field">
                     <label for="order">{{ __('site.common.reference') }}</label>
                     <input class="form-control form-control--sm" id="order" name="order" type="text" value="{{ $orderRef }}" placeholder="TF-...." required>
@@ -45,7 +46,7 @@
                     {{ __('site.status.tracking_unavailable') }}
                 </p>
                 <div class="actions">
-                    <a class="btn btn--secondary" href="{{ route('account.order', $order->order_ref) }}">{{ __('site.products.details') }}</a>
+                    <a class="btn btn--secondary" href="{{ route('account.order', order_url_token($order->order_ref)) }}">{{ __('site.products.details') }}</a>
                 </div>
             </div>
         </article>

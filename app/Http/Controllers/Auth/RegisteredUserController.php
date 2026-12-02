@@ -3,13 +3,10 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
-use Illuminate\Auth\Events\Registered;
+use App\Services\RegistrationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rules;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class RegisteredUserController extends Controller
@@ -23,7 +20,7 @@ class RegisteredUserController extends Controller
         return view('auth.register', ['pageSlug' => 'auth-signup']);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, RegistrationService $registrations): RedirectResponse
     {
         $fullName = trim((string) $request->input('full_name'));
         if ($fullName === '') {
@@ -32,21 +29,30 @@ class RegisteredUserController extends Controller
 
         $request->merge(['full_name' => $fullName]);
 
+        $nameRules = $request->input('auth_form') === 'signup' ? [
+            'firstName' => ['required', 'string', 'max:127'],
+            'lastName' => ['required', 'string', 'max:127'],
+        ] : [];
         $request->validate([
+            ...$nameRules,
             'full_name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255'],
             'phone' => ['required', 'string', 'max:50'],
             'company_name' => ['nullable', 'string', 'max:255'],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'password_confirmation' => ['required', 'string', 'same:password'],
+            'password' => ['required', 'string', 'max:72', Rules\Password::defaults()],
+        ], [
+            'password_confirmation.same' => __('validation.custom.password.confirmed'),
+            'password.max' => __('site.auth.err.password_max'),
         ]);
 
-        $user = User::query()->create([
+        $registrations->register([
             'full_name' => $fullName,
             'email' => $request->input('email'),
             'phone' => $request->input('phone'),
             'company_name' => $request->input('company_name'),
             'password' => $request->input('password'),
-            'locale' => app()->getLocale() === 'fr' ? 'fr-FR' : 'en-US',
+            'locale' => app()->getLocale() === 'en' ? 'en-US' : 'fr-FR',
             'default_shipping_line1' => $request->input('address'),
             'default_shipping_city' => $request->input('city'),
             'default_shipping_region' => $request->input('state'),
@@ -54,10 +60,10 @@ class RegisteredUserController extends Controller
             'default_shipping_country' => 'US',
         ]);
 
-        event(new Registered($user));
-        Auth::login($user);
+        $request->session()->put('pending_email', $request->input('email'));
 
-        return redirect()->route('verification.notice');
+        return redirect()->route('verification.notice')
+            ->with('status', 'verification-link-sent');
     }
 
     private function safeNext(mixed $next): string

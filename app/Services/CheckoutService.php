@@ -44,22 +44,22 @@ class CheckoutService
         }
 
         $base = match ($zone) {
-            'A' => 12.00,
-            'B' => 18.00,
-            default => 25.00,
+            'A' => 7226,
+            'B' => 10838,
+            default => 15053,
         };
 
         if ($method === 'express') {
-            $base += 18.00;
+            $base += 10838;
         }
 
-        $base += max(0, $qtyTotal - 1) * 1.25;
+        $base += max(0, $qtyTotal - 1) * 753;
 
-        if ($method === 'standard' && $subtotal >= 120.0) {
+        if ($method === 'standard' && $subtotal >= 72256) {
             return 0.0;
         }
 
-        return round($base, 2);
+        return round($base);
     }
 
     public function taxRate(string $country, bool $isBusiness, ?string $vatId): float
@@ -93,8 +93,8 @@ class CheckoutService
 
         $shipping = $this->shippingCost($country, $method, $cartTotals);
         $taxRate = $this->taxRate($country, $isBusiness, $vatId);
-        $taxes = round((float) $cartTotals['subtotal'] * $taxRate, 2);
-        $total = round((float) $cartTotals['subtotal'] + $shipping + $taxes, 2);
+        $taxes = round((float) $cartTotals['subtotal'] * $taxRate);
+        $total = round((float) $cartTotals['subtotal'] + $shipping + $taxes);
 
         return [
             'cart' => $cartTotals,
@@ -102,7 +102,7 @@ class CheckoutService
             'tax_rate' => $taxRate,
             'taxes' => $taxes,
             'total' => $total,
-            'currency' => session('currency', 'USD'),
+            'currency' => 'XOF',
         ];
     }
 

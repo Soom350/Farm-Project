@@ -18,10 +18,21 @@ class DocumentService
         ];
     }
 
+    public function forDownload(Order $order, string $type): OrderDocument
+    {
+        $document = $order->documents->firstWhere('document_type', $type);
+        if ($document && str_starts_with($document->file_path, 'documents/v2/')
+            && Storage::disk('local')->exists($document->file_path)) {
+            return $document;
+        }
+
+        return $this->generate($order, $type);
+    }
+
     public function generate(Order $order, string $type): OrderDocument
     {
         $order->loadMissing(['items', 'user']);
-        $dir = 'documents/order-'.$order->id;
+        $dir = 'documents/v2/order-'.$order->id;
         Storage::disk('local')->makeDirectory($dir);
 
         $filename = $type.'-'.$order->order_ref.'.pdf';
@@ -97,7 +108,7 @@ class DocumentService
         $pdf->renderDataTable(
             ['SKU', 'Produit', 'Qté', 'PU', 'Total'],
             $rows,
-            [30, 70, 20, 30, 30],
+            [30, 75, 15, 35, 35],
             ['L', 'L', 'C', 'R', 'R']
         );
 

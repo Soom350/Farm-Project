@@ -3,21 +3,23 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Services\RegistrationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class EmailVerificationNotificationController extends Controller
 {
-    /**
-     * Send a new email verification notification.
-     */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, RegistrationService $registrations): RedirectResponse
     {
-        if ($request->user()->hasVerifiedEmail()) {
-            return redirect()->intended(route('account', absolute: false));
-        }
+        $email = strtolower(trim((string) ($request->input('email') ?: $request->session()->get('pending_email', ''))));
 
-        $request->user()->sendEmailVerificationNotification();
+        $request->merge(['email' => $email]);
+        $request->validate([
+            'email' => ['required', 'email'],
+        ]);
+
+        $request->session()->put('pending_email', $email);
+        $registrations->resend($email);
 
         return back()->with('status', 'verification-link-sent');
     }

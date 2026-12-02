@@ -16,7 +16,6 @@ class User extends Authenticatable implements MustVerifyEmail
 
     protected $fillable = [
         'email',
-        'password',
         'full_name',
         'phone',
         'company_name',
@@ -34,12 +33,10 @@ class User extends Authenticatable implements MustVerifyEmail
         'default_billing_city',
         'default_billing_region',
         'default_billing_postal_code',
-        'is_admin',
         'email_verified_at',
     ];
 
     protected $hidden = [
-        'password',
         'remember_token',
     ];
 
@@ -47,7 +44,6 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
             'is_admin' => 'boolean',
         ];
     }
@@ -62,8 +58,31 @@ class User extends Authenticatable implements MustVerifyEmail
         return (bool) $this->is_admin;
     }
 
+    public function syncAdminFlag(bool $isAdmin): void
+    {
+        if ((bool) $this->is_admin === $isAdmin) {
+            return;
+        }
+
+        $this->forceFill(['is_admin' => $isAdmin])->save();
+    }
+
+    public function sendEmailVerificationNotification(): void
+    {
+        if ($this->email === '') {
+            return;
+        }
+
+        app(\App\Services\RegistrationService::class)->resend($this->email);
+    }
+
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    public function syncSupabaseAccount(): void
+    {
+        app(\App\Services\RegistrationService::class)->syncUserToSupabase($this);
     }
 }

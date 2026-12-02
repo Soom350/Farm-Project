@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\InsufficientStockException;
 use App\Models\Order;
 use App\Models\User;
 use App\Services\CartService;
 use App\Services\CheckoutService;
+use App\Services\OrderFulfillmentService;
 use App\Services\StripeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,6 +20,7 @@ class CheckoutController extends Controller
         private CartService $cart,
         private CheckoutService $checkout,
         private StripeService $stripe,
+        private OrderFulfillmentService $fulfillment,
     ) {}
 
     public function show(Request $request): View
@@ -26,6 +29,9 @@ class CheckoutController extends Controller
         $cart = $this->cart->totals();
 
         $values = $this->defaultValues($user);
+        if (! $this->stripe->isConfigured()) {
+            $values['payment_method'] = 'bank_transfer';
+        }
 
         return view('checkout.show', [
             'cart' => $cart,
@@ -43,7 +49,8 @@ class CheckoutController extends Controller
     {
         $user = $request->user();
         $cart = $this->cart->totals();
-        if ($cart['qty_total'] <= 0) {
+        $requestedQty = array_sum($this->cart->raw());
+        if ($requestedQty === 0) {
             return redirect()->route('checkout');
         }
 
@@ -55,6 +62,9 @@ class CheckoutController extends Controller
         }
 
         $errors = $this->validateCheckout($values);
+        if ($cart['qty_total'] < $requestedQty) {
+            $errors['order'] = __('site.checkout.err_stock');
+        }
         $countries = $this->checkout->countries();
         $shippingMethods = $this->checkout->shippingMethods();
         $stripeActive = $this->stripe->isConfigured();
@@ -75,74 +85,60 @@ class CheckoutController extends Controller
         $totals = $this->checkout->computeTotals($values, $cart);
         $pm = $values['payment_method'];
         $useStripe = $stripeActive && $this->stripe->usesCheckout($pm);
-        $status = 'processing';
-        if ($pm === 'bank_transfer' || $useStripe) {
-            $status = 'pending_payment';
-        }
-        if (in_array($pm, ['card', 'wallet'], true) && ! $useStripe) {
-            $status = 'paid';
-        }
 
-        $order = DB::transaction(function () use ($user, $values, $totals, $status, $pm, $useStripe, $shippingMethods) {
-            $order = Order::query()->create([
-                'order_ref' => Order::makeRef(),
-                'user_id' => $user->id,
-                'status' => $status,
-                'currency' => $totals['currency'],
-                'subtotal' => $totals['cart']['subtotal'],
-                'shipping' => $totals['shipping'],
-                'taxes' => $totals['taxes'],
-                'tax_rate' => $totals['tax_rate'],
-                'total' => $totals['total'],
-                'shipping_country' => $values['shipping_country'],
-                'shipping_line1' => $values['shipping_line1'],
-                'shipping_line2' => $values['shipping_line2'] ?: null,
-                'shipping_city' => $values['shipping_city'],
-                'shipping_region' => $values['shipping_region'] ?: null,
-                'shipping_postal_code' => $values['shipping_postal_code'],
-                'delivery_method' => $values['shipping_method'],
-                'delivery_estimate_days' => $shippingMethods[$values['shipping_method']]['days_min'].'-'.$shippingMethods[$values['shipping_method']]['days_max'],
-                'payment_method' => $pm,
-                'payment_card_last4' => ($pm === 'card' && ! $useStripe) ? $values['card_last4'] : null,
-            ]);
-
-            foreach ($totals['cart']['items'] as $item) {
-                $product = $item['product'];
-                $order->items()->create([
-                    'sku' => $product['sku'],
-                    'name' => $product['name'],
-                    'unit' => $product['unit'] ?? '',
-                    'unit_price' => $product['price'],
-                    'qty' => $item['qty'],
-                    'line_total' => $item['line_total'],
+        try {
+            $order = DB::transaction(function () use ($user, $values, $totals, $pm, $shippingMethods) {
+                // Start with a write so SQLite serializes checkouts before either reads stock.
+                $order = Order::query()->create([
+                    'order_ref' => Order::makeRef(),
+                    'user_id' => $user->id,
+                    'status' => 'pending_payment',
+                    'currency' => $totals['currency'],
+                    'subtotal' => $totals['cart']['subtotal'],
+                    'shipping' => $totals['shipping'],
+                    'taxes' => $totals['taxes'],
+                    'tax_rate' => $totals['tax_rate'],
+                    'total' => $totals['total'],
+                    'shipping_country' => $values['shipping_country'],
+                    'shipping_line1' => $values['shipping_line1'],
+                    'shipping_line2' => $values['shipping_line2'] ?: null,
+                    'shipping_city' => $values['shipping_city'],
+                    'shipping_region' => $values['shipping_region'] ?: null,
+                    'shipping_postal_code' => $values['shipping_postal_code'],
+                    'delivery_method' => $values['shipping_method'],
+                    'delivery_estimate_days' => $shippingMethods[$values['shipping_method']]['days_min'].'-'.$shippingMethods[$values['shipping_method']]['days_max'],
+                    'payment_method' => $pm,
+                    'payment_card_last4' => null,
                 ]);
-            }
 
-            $user->fill([
-                'default_shipping_country' => $values['shipping_country'],
-                'default_shipping_line1' => $values['shipping_line1'],
-                'default_shipping_line2' => $values['shipping_line2'] ?: null,
-                'default_shipping_city' => $values['shipping_city'],
-                'default_shipping_region' => $values['shipping_region'] ?: null,
-                'default_shipping_postal_code' => $values['shipping_postal_code'],
-            ])->save();
+                $this->fulfillment->assertCartStock($totals['cart']['items']);
+                foreach ($totals['cart']['items'] as $item) {
+                    $product = $item['product'];
+                    $order->items()->create([
+                        'sku' => $product['sku'],
+                        'name' => $product['name'],
+                        'unit' => $product['unit'] ?? '',
+                        'unit_price' => $product['price'],
+                        'qty' => $item['qty'],
+                        'line_total' => $item['line_total'],
+                    ]);
+                }
 
-            return $order;
-        });
+                $this->fulfillment->reserveStock($order);
 
-        if ($useStripe) {
-            $session = $this->stripe->createCheckoutSession(
-                $order,
-                $totals,
-                route('stripe.success').'?session_id={CHECKOUT_SESSION_ID}',
-                route('checkout')
-            );
-            if ($session && $session->url) {
-                $order->update(['stripe_checkout_session_id' => $session->id]);
+                $user->fill([
+                    'default_shipping_country' => $values['shipping_country'],
+                    'default_shipping_line1' => $values['shipping_line1'],
+                    'default_shipping_line2' => $values['shipping_line2'] ?: null,
+                    'default_shipping_city' => $values['shipping_city'],
+                    'default_shipping_region' => $values['shipping_region'] ?: null,
+                    'default_shipping_postal_code' => $values['shipping_postal_code'],
+                ])->save();
 
-                return redirect()->away($session->url);
-            }
-            $errors['order'] = __('site.checkout.err_stripe_config');
+                return $order;
+            }, attempts: 3);
+        } catch (InsufficientStockException) {
+            $errors['order'] = __('site.checkout.err_stock');
 
             return view('checkout.show', [
                 'cart' => $cart,
@@ -156,12 +152,39 @@ class CheckoutController extends Controller
             ]);
         }
 
-        if (! $useStripe) {
-            $this->cart->clear();
+        if ($useStripe) {
+            $session = $this->stripe->createCheckoutSession(
+                $order,
+                $totals,
+                route('stripe.success').'?session_id={CHECKOUT_SESSION_ID}',
+                route('checkout')
+            );
+            if ($session && $session->url) {
+                $order->update(['stripe_checkout_session_id' => $session->id]);
+
+                return redirect()->away($session->url);
+            }
+
+            $this->fulfillment->markCancelled($order);
+            $errors['order'] = __('site.checkout.err_stripe_session');
+
+            return view('checkout.show', [
+                'cart' => $cart,
+                'countries' => $countries,
+                'shippingMethods' => $shippingMethods,
+                'stripeActive' => $stripeActive,
+                'values' => $values,
+                'errors' => $errors,
+                'totalsPreview' => $totals,
+                'pageSlug' => 'checkout',
+            ]);
         }
+
+        $this->cart->clear();
+        $this->fulfillment->notifyPlaced($order);
         session(['_last_order_ref' => $order->order_ref]);
 
-        return redirect()->route('order.confirmation', $order->order_ref);
+        return redirect()->route('order.confirmation', order_url_token($order->order_ref));
     }
 
     public function confirmation(Request $request, string $orderRef): View
@@ -190,7 +213,7 @@ class CheckoutController extends Controller
                 $this->cart->clear();
                 session(['_last_order_ref' => $ref]);
 
-                return redirect()->route('order.confirmation', $ref);
+                return redirect()->route('order.confirmation', order_url_token($ref));
             }
         }
 
@@ -271,9 +294,7 @@ class CheckoutController extends Controller
 
         $pm = $values['payment_method'];
         if ($this->stripe->usesCheckout($pm) && ! $this->stripe->isConfigured()) {
-            if ($pm === 'card' && ! preg_match('/^\d{4}$/', $values['card_last4'])) {
-                $errors['card_last4'] = __('site.checkout.err_last4');
-            }
+            $errors['payment_method'] = __('site.checkout.err_stripe_required');
         }
 
         return $errors;

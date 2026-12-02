@@ -15,7 +15,7 @@ class DashboardController extends Controller
         return view('admin.dashboard', [
             'ordersCount' => Order::query()->count(),
             'pendingCount' => Order::query()->whereIn('status', ['pending_payment', 'processing'])->count(),
-            'revenue' => (float) Order::query()->where('status', '!=', 'cancelled')->sum('total'),
+            'revenue' => Order::query()->where('status', '!=', 'cancelled')->selectRaw('currency, SUM(total) AS amount')->groupBy('currency')->pluck('amount', 'currency'),
             'productsCount' => Product::query()->count(),
             'postsCount' => BlogPost::query()->count(),
             'recentOrders' => Order::query()->with('user')->orderByDesc('id')->limit(8)->get(),

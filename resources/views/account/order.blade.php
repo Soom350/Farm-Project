@@ -12,7 +12,7 @@
             @endforeach
         </ul>
         @foreach(['receipt','invoice','packing_list'] as $type)
-            <a class="btn btn--secondary" href="{{ route('documents.download', [$order->order_ref, $type]) }}">{{ __('admin.docs.type.'.$type) }}</a>
+            <a class="btn btn--secondary" href="{{ route('documents.download', [order_url_token($order->order_ref), $type]) }}">{{ __('admin.docs.type.'.$type) }}</a>
         @endforeach
     </div></article>
 </section>

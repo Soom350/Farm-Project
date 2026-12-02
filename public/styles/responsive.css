@@ -482,7 +482,7 @@ header.is-nav-open .site-nav {
     min-width: clamp(240px, 21vw, 300px);
     max-width: clamp(240px, 21vw, 300px);
     padding: 15px 20px 13px;
-    background: var(--wix-orange);
+    background: var(--wix-orange, #f58a45);
     text-align: left;
   }
 
@@ -891,6 +891,7 @@ body {
 /* -------------------------------------------------------------------------- */
 /* Home page visual alignment to Wix reference                                */
 /* -------------------------------------------------------------------------- */
+body.page,
 body#top {
   --wix-green: #1f4337;
   --wix-beige: #cdc1b5;
@@ -899,7 +900,7 @@ body#top {
 }
 
 body.page .site-header {
-  background: var(--wix-green);
+  background: var(--wix-green, #1f4337);
   border-bottom: 0;
   box-shadow: none !important;
 }
@@ -919,7 +920,7 @@ body.page .header-left-content {
   min-width: clamp(240px, 21vw, 300px);
   max-width: clamp(240px, 21vw, 300px);
   padding: 15px 20px 13px;
-  background: var(--wix-orange);
+  background: var(--wix-orange, #f58a45);
 }
 
 body.page .site-header__toolbar {
@@ -1720,7 +1721,7 @@ body.page .site-header .btn--secondary:hover {
 }
 
 body.page:not(#top):not(.page--blog) main.page-main {
-  background: linear-gradient(180deg, var(--wix-green) 0 88px, var(--wix-cream) 88px 100%);
+  background: linear-gradient(180deg,  0 88px, var(--wix-cream) 88px 100%);
 }
 
 body.page:not(#top) .services {
@@ -2384,7 +2385,7 @@ body.page--auth-verify-required .service-card__text.mt-2 {
     align-items: center;
     justify-content: flex-end;
     padding: 0 clamp(20px, 2.2vw, 44px) 0 clamp(12px, 1.6vw, 24px);
-    overflow: hidden;
+    overflow: visible;
   }
 
   body.page .site-nav-group {
@@ -2411,7 +2412,7 @@ body.page--auth-verify-required .service-card__text.mt-2 {
     padding: 0;
     row-gap: 6px;
     column-gap: clamp(10px, 1.2vw, 18px);
-    overflow: hidden;
+    overflow: visible;
   }
 
   body.page .site-nav .nav-link,
@@ -2464,7 +2465,7 @@ body.page--auth-verify-required .service-card__text.mt-2 {
     min-width: 0 !important;
     margin: 0 !important;
     padding: 0 clamp(20px, 2.2vw, 44px) 0 clamp(12px, 1.6vw, 24px) !important;
-    overflow: hidden !important;
+    overflow: visible !important;
   }
 }
 

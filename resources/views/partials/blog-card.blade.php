@@ -1,7 +1,7 @@
 <article class="blog-card">
     <a class="blog-card__media" href="{{ route('blog.show', $post->slug) }}">
         @if($post->image)
-            <img src="{{ asset($post->image) }}" alt="{{ $post->image_alt ?: $post->title }}" loading="lazy" width="800" height="500">
+            <img src="{{ site_asset($post->image) }}" alt="{{ $post->image_alt ?: $post->title }}" loading="lazy" width="800" height="500">
         @endif
     </a>
     <div class="blog-card__body">

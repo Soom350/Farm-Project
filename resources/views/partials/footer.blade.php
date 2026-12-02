@@ -3,7 +3,7 @@
         <div class="footer-top">
             <div class="footer-col footer-col--brand">
                 <a class="footer-brand" href="{{ route('home') }}" aria-label="{{ __('site.footer.home_aria') }}">
-                    <img src="{{ asset('assets/logo/footer-emblem.svg') }}" alt="" width="120" height="120" loading="lazy">
+                    <img src="{{ site_asset('assets/logo/footer-emblem.svg') }}" alt="" width="120" height="120" loading="lazy">
                 </a>
             </div>
             <nav class="footer-col footer-col--links" aria-label="{{ __('site.footer.legal_aria') }}">
@@ -27,8 +27,8 @@
             </div>
         </div>
         <div class="footer-social" id="follow-us" aria-label="{{ __('site.footer.social_aria') }}">
-            <a href="#" class="footer-social__link">Facebook</a>
-            <a href="#" class="footer-social__link">Twitter</a>
+            <a href="https://www.facebook.com/share/1Bi4i8hNtZ/" class="footer-social__link">Facebook</a>
+            <a href="#" class="footer-social__link">TikTok</a>
             <a href="#" class="footer-social__link">Instagram</a>
         </div>
         <div class="footer-bottom">

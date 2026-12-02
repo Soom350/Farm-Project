@@ -11,15 +11,12 @@ use Illuminate\Support\Str;
  */
 class UserFactory extends Factory
 {
-    protected static ?string $password;
-
     public function definition(): array
     {
         return [
             'full_name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
-            'password' => static::$password ??= 'Password!234',
             'phone' => '555-0100',
             'is_admin' => false,
             'remember_token' => Str::random(10),
@@ -37,6 +34,7 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'is_admin' => true,
+            'supabase_id' => (string) Str::uuid(),
         ]);
     }
 }

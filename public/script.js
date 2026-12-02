@@ -1,3 +1,14 @@
+(function redirectSupabaseAuthHash() {
+    const hash = window.location.hash || '';
+    if (hash === '' || window.location.pathname.indexOf('/auth/supabase/callback') !== -1) {
+        return;
+    }
+    if (!/(?:error_code|access_token|refresh_token|type=recovery|type=signup|type=email)/.test(hash)) {
+        return;
+    }
+    window.location.replace('/auth/supabase/callback' + window.location.search + hash);
+})();
+
 /** Resize debounce: fewer layout passes on rotation / dynamic viewport (mobile) */
 function debounce(fn, ms) {
     let t = 0;
@@ -9,7 +20,7 @@ function debounce(fn, ms) {
 
 // Navigation: active link highlight (scrollspy) + sticky header state
 document.addEventListener('DOMContentLoaded', () => {
-    const header = document.querySelector('header');
+    const header = document.querySelector('header.site-header');
     const nav = document.querySelector('.site-header__nav') || document.querySelector('.header-right-content');
     if (!header || !nav) return;
 
@@ -505,17 +516,23 @@ document.addEventListener('DOMContentLoaded', () => {
       let text = I18N[key] || fallback;
       if (replace) {
         Object.keys(replace).forEach((k) => {
-          text = text.replace(':' + k, String(replace[k]));
+          text = text.split(':' + k).join(String(replace[k] ?? ''));
         });
       }
       return text;
     }
 
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>'"]/g, (character) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+      }[character]));
+    }
+
     function formatMoney(amount) {
       try {
-        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+        return new Intl.NumberFormat(document.documentElement.lang, { style: 'currency', currency: 'XOF', currencyDisplay: 'code', maximumFractionDigits: 0 }).format(amount);
       } catch {
-        return `$${amount.toFixed(2)}`;
+        return `${Math.round(amount)} XOF`;
       }
     }
   
@@ -652,6 +669,70 @@ document.addEventListener('DOMContentLoaded', () => {
   
     let releaseTrap = null;
     let lastFocused = null;
+    let cartSyncTimer = null;
+
+    function rememberProduct(item) {
+      if (!item || !item.id) return;
+      const existing = products.get(item.id) || {};
+      products.set(item.id, {
+        id: item.id,
+        name: item.name || existing.name || 'Product',
+        description: item.description || existing.description || tr('default_desc', 'Produit agricole de qualité.'),
+        sku: item.sku || existing.sku || '',
+        price: Number(item.price ?? existing.price ?? 0),
+        unit: item.unit || existing.unit || '',
+        stock: Number(item.stock ?? existing.stock ?? 0),
+        availability: item.availability || existing.availability || 'in_stock',
+        image: item.image || existing.image || '',
+      });
+    }
+
+    function applyServerCart(state) {
+      if (!state || !Array.isArray(state.items)) return;
+      cart.clear();
+      state.items.forEach((item) => {
+        rememberProduct(item);
+        const qty = Number(item.qty || 0);
+        if (qty > 0) cart.set(item.id, qty);
+      });
+      renderCart();
+    }
+
+    function cartPayload() {
+      return Array.from(cart.entries()).map(([id, qty]) => ({
+        id,
+        qty,
+        sku: products.get(id)?.sku || '',
+      }));
+    }
+
+    async function syncCartToServer() {
+      const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+      const res = await fetch(window.CART_SYNC_URL || '/cart/sync', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          'X-CSRF-TOKEN': csrf,
+        },
+        credentials: 'same-origin',
+        body: JSON.stringify({ items: cartPayload() }),
+      });
+      if (res.status === 401) {
+        return { unauthorized: true };
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      applyServerCart(json);
+      return json;
+    }
+
+    function persistCart() {
+      clearTimeout(cartSyncTimer);
+      cartSyncTimer = setTimeout(() => {
+        syncCartToServer().catch(() => {});
+      }, 280);
+    }
   
     function getCartCount() {
       let count = 0;
@@ -684,21 +765,26 @@ document.addEventListener('DOMContentLoaded', () => {
         cart.forEach((qty, id) => {
           const p = products.get(id);
           if (!p) return;
+          const name = escapeHtml(p.name);
+          const image = escapeHtml(p.image || '');
+          const unit = escapeHtml(p.unit || '');
+          const safeId = escapeHtml(p.id);
+          const removeLabel = escapeHtml(p.remove_label || tr('remove', 'Retirer :name', { name: p.name }));
           const li = document.createElement('li');
           li.className = 'cart-item';
           li.innerHTML = `
             <div class="cart-item__main">
-              <img class="cart-item__img" src="${p.image}" alt="" aria-hidden="true" width="64" height="64" loading="lazy">
+              <img class="cart-item__img" src="${image}" alt="${name}" width="64" height="64" loading="lazy">
               <div class="cart-item__info">
-                <div class="cart-item__name">${p.name}</div>
-                <div class="cart-item__meta">${formatMoney(p.price)}${p.unit ? ` <span class="muted">/ ${p.unit}</span>` : ''}</div>
+                <div class="cart-item__name">${name}</div>
+                <div class="cart-item__meta">${formatMoney(p.price)}${unit ? ` <span class="muted">/ ${unit}</span>` : ''}</div>
               </div>
             </div>
-            <div class="cart-item__controls" role="group" aria-label="${tr('qty_for', 'Quantité pour :name', { name: p.name })}">
-              <button type="button" class="qty-btn" data-cart-minus data-id="${p.id}" aria-label="${tr('qty_minus', 'Diminuer la quantité')}">−</button>
+            <div class="cart-item__controls" role="group" aria-label="${escapeHtml(tr('qty_for', 'Quantité pour :name', { name: p.name }))}">
+              <button type="button" class="qty-btn" data-cart-minus data-id="${safeId}" aria-label="${escapeHtml(tr('qty_minus', 'Diminuer la quantité'))}">−</button>
               <input class="qty-input" type="number" min="1" value="${qty}" inputmode="numeric" aria-label="${tr('qty', 'Quantité')}">
-              <button type="button" class="qty-btn" data-cart-plus data-id="${p.id}" aria-label="${tr('qty_plus', 'Augmenter la quantité')}">+</button>
-              <button type="button" class="icon-btn cart-item__remove" data-cart-remove data-id="${p.id}" aria-label="${tr('remove', 'Retirer :name', { name: p.name })}"><span aria-hidden="true">×</span></button>
+              <button type="button" class="qty-btn" data-cart-plus data-id="${safeId}" aria-label="${escapeHtml(tr('qty_plus', 'Augmenter la quantité'))}">+</button>
+              <button type="button" class="icon-btn cart-item__remove" data-cart-remove data-id="${safeId}" aria-label="${removeLabel}"><span aria-hidden="true">×</span></button>
             </div>
           `;
           cartItemsEl.appendChild(li);
@@ -712,13 +798,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const progressBar = $('[data-shipping-bar]');
       const progressText = $('[data-shipping-text]');
       if (progressBar && progressText) {
-        const freeShippingThreshold = 100;
+        const freeShippingThreshold = 72256;
         if (total >= freeShippingThreshold) {
           progressBar.style.width = '100%';
           progressText.textContent = tr('free_shipping_unlocked', '🎉 Livraison offerte débloquée !');
         } else if (total === 0) {
           progressBar.style.width = '0%';
-          progressText.textContent = tr('free_shipping_info', 'Livraison offerte dès $100.00 d\'achat');
+          progressText.textContent = tr('free_shipping_info', 'Livraison offerte dès 72 256 XOF d\'achat');
         } else {
           const remaining = freeShippingThreshold - total;
           const percentage = Math.min(100, (total / freeShippingThreshold) * 100);
@@ -759,32 +845,13 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      // Sync le panier JS vers la session PHP, puis redirige vers le checkout.
-      const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-      const items = Array.from(cart.entries()).map(([id, qty]) => ({
-        id,
-        qty,
-        sku: products.get(id)?.sku || '',
-      }));
-
       try {
-        const res = await fetch(window.CART_SYNC_URL || '/cart/sync', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': csrf,
-          },
-          body: JSON.stringify({ items }),
-        });
-
-        if (res.status === 401) {
+        const json = await syncCartToServer();
+        if (json?.unauthorized) {
           window.location.href = '/login?next=/checkout';
           return;
         }
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
-        if (!json?.ok) throw new Error(json?.error || 'Sync failed');
-
+        if (json && json.ok === false) throw new Error('Sync failed');
         window.location.href = window.CHECKOUT_URL || '/checkout';
       } catch (e) {
         showToast('Impossible de demarrer le paiement. Reessayez.');
@@ -941,6 +1008,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       cart.set(productId, next);
       renderCart();
+      persistCart();
       showToast(tr('cart_added', ':name ajouté au panier.', { name: p.name }));
     }
   
@@ -1002,6 +1070,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (cartRemove) {
           cart.delete(id);
           renderCart();
+          persistCart();
           showToast(tr('cart_removed', 'Produit retiré du panier.'));
           return;
         }
@@ -1010,6 +1079,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (next <= 0) cart.delete(id);
         else cart.set(id, next);
         renderCart();
+        persistCart();
         return;
       }
     });
@@ -1048,9 +1118,10 @@ document.addEventListener('DOMContentLoaded', () => {
       t.value = String(next);
       cart.set(id, next);
       renderCart();
+      persistCart();
     });
   
-    // Initial render
+    applyServerCart(window.CART_STATE);
     renderCart();
   });
-  
+

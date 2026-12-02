@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\Admin\AdminSessionController;
 use App\Http\Controllers\Admin\BlogPostController as AdminBlogPostController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MediaController;
@@ -55,7 +56,7 @@ Route::get('/order.php', function () {
     $ref = (string) request('order', request('ref', ''));
 
     return $ref !== ''
-        ? redirect()->route('account.order', $ref, 301)
+        ? redirect()->route('account.order', order_url_token($ref), 301)
         : redirect()->route('account.orders', [], 301);
 });
 Route::get('/order-status.php', fn () => redirect()->route('order.status', request()->query(), 301));
@@ -63,7 +64,7 @@ Route::get('/order-confirmation.php', function () {
     $ref = (string) request('order', '');
 
     return $ref !== ''
-        ? redirect()->route('order.confirmation', $ref, 301)
+        ? redirect()->route('order.confirmation', order_url_token($ref), 301)
         : redirect()->route('account.orders', [], 301);
 });
 Route::get('/stripe-success.php', fn () => redirect()->route('stripe.success', request()->query(), 301));
@@ -87,6 +88,7 @@ Route::get('/category/{slug}', [CatalogController::class, 'category'])->name('ca
 Route::get('/product/{sku}', [CatalogController::class, 'show'])->name('product');
 
 Route::get('/cart', [CartController::class, 'show'])->name('cart');
+Route::get('/cart/state', [CartController::class, 'state'])->name('cart.state');
 Route::post('/cart', [CartController::class, 'update'])->name('cart.update');
 Route::post('/cart/sync', [CartController::class, 'sync'])->name('cart.sync');
 Route::post('/cart_sync.php', [CartController::class, 'sync']);
@@ -103,7 +105,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/order-confirmation/{orderRef}', [CheckoutController::class, 'confirmation'])->name('order.confirmation');
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/account', [AccountController::class, 'index'])->name('account');
     Route::get('/account/profile', [AccountController::class, 'profile'])->name('account.profile');
     Route::post('/account/profile', [AccountController::class, 'updateProfile'])->name('account.profile.update');
@@ -112,11 +114,19 @@ Route::middleware('auth')->group(function () {
     Route::post('/account/addresses', [AccountController::class, 'updateAddresses'])->name('account.addresses.update');
     Route::get('/account/orders', [AccountController::class, 'orders'])->name('account.orders');
     Route::get('/account/orders/{orderRef}', [AccountController::class, 'order'])->name('account.order');
-    Route::get('/order-status', [AccountController::class, 'status'])->name('order.status');
+    Route::match(['get', 'post'], '/order-status', [AccountController::class, 'status'])->name('order.status');
     Route::get('/documents/{orderRef}/{type}', [AdminOrderController::class, 'downloadDocument'])->name('documents.download');
 });
 
-Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::redirect('/admin', '/Dashboard_d_administrateur');
+Route::prefix('Dashboard_d_administrateur')->name('admin.')->group(function () {
+    Route::view('/login', 'admin.login')->name('login');
+    Route::post('/login', [AdminSessionController::class, 'store'])->name('login.store');
+    Route::post('/logout', [AdminSessionController::class, 'destroy'])->name('logout');
+});
+
+Route::middleware('admin')->prefix('Dashboard_d_administrateur')->name('admin.')->group(function () {
+    Route::get('/documents/{orderRef}/{type}', [AdminOrderController::class, 'downloadDocument'])->name('documents.download');
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::get('/products', [AdminProductController::class, 'index'])->name('products');
     Route::get('/products/create', [AdminProductController::class, 'create'])->name('products.create');

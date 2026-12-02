@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\CartService;
 use App\Services\StripeService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -11,7 +10,7 @@ use UnexpectedValueException;
 
 class StripeWebhookController extends Controller
 {
-    public function __invoke(Request $request, StripeService $stripe, CartService $cart): Response
+    public function __invoke(Request $request, StripeService $stripe): Response
     {
         if (! $stripe->isConfigured()) {
             return response('Stripe non configure.', 404);
@@ -26,14 +25,7 @@ class StripeWebhookController extends Controller
             return response('Signature webhook invalide.', 400);
         }
 
-        if ($event->type === 'checkout.session.completed') {
-            $session = $event->data->object;
-            $orderRef = (string) ($session->metadata->order_ref ?? $session->client_reference_id ?? '');
-            if ($orderRef !== '' && ($session->payment_status ?? '') === 'paid') {
-                $intent = is_string($session->payment_intent ?? null) ? $session->payment_intent : null;
-                $stripe->markOrderPaid($orderRef, $session->id ?? null, $intent);
-            }
-        }
+        $stripe->handleEvent($event);
 
         return response('ok');
     }

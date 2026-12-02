@@ -201,4 +201,35 @@ class CartService
 
         return min($qty, $max);
     }
+
+    public function clientState(array $errors = []): array
+    {
+        $totals = $this->totals();
+        $items = [];
+        foreach ($totals['items'] as $item) {
+            $product = $item['product'];
+            $items[] = [
+                'id' => $product['id'],
+                'sku' => $product['sku'],
+                'qty' => $item['qty'],
+                'name' => $product['name'],
+                'price' => $product['price'],
+                'unit' => $product['unit'],
+                'stock' => $product['stock_qty'],
+                'availability' => $product['availability'],
+                'image' => asset_or_placeholder($product['image'] ?? ''),
+                'description' => $product['short_description'] ?? '',
+                'remove_label' => __('site.cart.remove', ['name' => $product['name']]),
+            ];
+        }
+
+        return [
+            'ok' => $errors === [],
+            'errors' => $errors,
+            'items' => $items,
+            'qty_total' => $totals['qty_total'],
+            'subtotal' => $totals['subtotal'],
+            'currency' => 'XOF',
+        ];
+    }
 }

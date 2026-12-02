@@ -11,7 +11,7 @@
     </article>
     <article class="admin-stat-card">
         <p class="admin-stat-card__label">{{ __('admin.dashboard.revenue') }}</p>
-        <p class="admin-stat-card__value">{{ money((float)$revenue) }}</p>
+        <p class="admin-stat-card__value">@forelse($revenue as $currency => $amount)<span>{{ money((float) $amount, $currency) }}</span> @empty {{ money(0) }} @endforelse</p>
     </article>
     <article class="admin-stat-card">
         <p class="admin-stat-card__label">{{ __('admin.dashboard.products') }}</p>
@@ -47,7 +47,7 @@
                 <tbody>
                     @foreach($recentOrders as $order)
                         <tr>
-                            <td><a href="{{ route('admin.orders.show', $order->order_ref) }}">{{ $order->order_ref }}</a></td>
+                            <td><a href="{{ route('admin.orders.show', order_url_token($order->order_ref)) }}">{{ $order->order_ref }}</a></td>
                             <td>{{ $order->user?->full_name }}</td>
                             <td><span class="status-pill">{{ order_status_label($order->status) }}</span></td>
                             <td>{{ money((float)$order->total, $order->currency) }}</td>

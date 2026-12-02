@@ -9,12 +9,6 @@
     @include('partials.account-nav')
     <article class="service-card"><div class="service-card__body">
         @include('partials.alerts')
-        @if(! $user->hasVerifiedEmail())
-            <div class="alert">
-                <p>{{ __('site.auth.verify_required.lead') }}</p>
-                <form method="post" action="{{ route('verification.send') }}">@csrf<button class="btn btn--secondary" type="submit">{{ __('site.auth.verify_required.resend') }}</button></form>
-            </div>
-        @endif
         <dl class="stat-grid">
             <div>
                 <dt>{{ __('site.account.orders') }}</dt>
@@ -22,7 +16,7 @@
             </div>
             <div>
                 <dt>{{ __('site.account.total_spent') }}</dt>
-                <dd>{{ money((float)$stats['total_spent']) }}</dd>
+                <dd>@forelse($stats['total_spent'] as $currency => $amount)<span>{{ money((float) $amount, $currency) }}</span> @empty {{ money(0) }} @endforelse</dd>
             </div>
         </dl>
         @if($orders->count())
@@ -37,7 +31,7 @@
                 <tbody>
                     @foreach($orders as $order)
                         <tr>
-                            <td><a href="{{ route('account.order', $order->order_ref) }}">{{ $order->order_ref }}</a></td>
+                            <td><a href="{{ route('account.order', order_url_token($order->order_ref)) }}">{{ $order->order_ref }}</a></td>
                             <td><span class="status-pill">{{ order_status_label($order->status) }}</span></td>
                             <td>{{ money((float)$order->total, $order->currency) }}</td>
                         </tr>

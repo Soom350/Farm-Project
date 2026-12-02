@@ -8,20 +8,20 @@
         <p class="services__lead">{{ __('site.auth.signup.lead') }}</p>
     </header>
     <article class="service-card auth-panel"><div class="service-card__body">
-        @include('partials.alerts')
-        <form method="post" action="{{ route('register') }}" class="form">
+        @include('partials.alerts', ['inlineErrors' => true])
+        <form method="post" action="{{ route('register', absolute: false) }}" class="form" novalidate>
             @csrf
             <div class="grid grid--2">
-                <div class="field"><label>{{ __('site.auth.signup.full_name') }}</label><input class="form-control" name="full_name" value="{{ old('full_name') }}" required></div>
-                <div class="field"><label>{{ __('site.auth.email') }}</label><input class="form-control" name="email" type="email" value="{{ old('email') }}" required></div>
-                <div class="field"><label>{{ __('site.auth.signup.phone') }}</label><input class="form-control" name="phone" value="{{ old('phone') }}" required></div>
-                <div class="field"><label>{{ __('site.auth.signup.company') }}</label><input class="form-control" name="company_name" value="{{ old('company_name') }}"></div>
-                <div class="field"><label>{{ __('site.auth.password') }}</label><input class="form-control" name="password" type="password" required><div class="form-help">{{ __('site.auth.password_help') }}</div></div>
-                <div class="field"><label>{{ __('site.auth.password_confirm') }}</label><input class="form-control" name="password_confirmation" type="password" required></div>
+                <x-auth-field name="full_name" :label="__('site.auth.signup.full_name')" required />
+                <x-auth-field name="email" :label="__('site.auth.email')" type="email" required />
+                <x-auth-field name="phone" :label="__('site.auth.signup.phone')" type="tel" required />
+                <x-auth-field name="company_name" :label="__('site.auth.signup.company')"  />
+                <x-auth-field name="password" :label="__('site.auth.password')" type="password" maxlength="72" autocomplete="new-password" required :help="__('site.auth.password_help')" />
+                <x-auth-field name="password_confirmation" :label="__('site.auth.password_confirm')" type="password" maxlength="72" autocomplete="new-password" required />
             </div>
             <div class="actions">
                 <button class="btn btn--primary" type="submit">{{ __('site.auth.signup.submit') }}</button>
-                <a class="btn btn--secondary" href="{{ route('login') }}">{{ __('site.auth.signup.have_account') }}</a>
+                <a class="btn btn--secondary" href="{{ route('login', absolute: false) }}">{{ __('site.auth.signup.have_account') }}</a>
             </div>
         </form>
     </div></article>

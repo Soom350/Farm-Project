@@ -22,7 +22,7 @@ class SetLocale
         app()->setLocale($locale);
         $request->session()->put('app_lang', $locale);
         $request->session()->put('locale', $locale === 'fr' ? 'fr-FR' : 'en-US');
-        $request->session()->put('currency', $request->session()->get('currency', 'USD'));
+        $request->session()->put('currency', 'XOF');
 
         $response = $next($request);
 

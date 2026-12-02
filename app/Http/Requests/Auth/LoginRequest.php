@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Services\RegistrationService;
+use App\Services\SupabaseAuthClient;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -42,15 +44,53 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
-            RateLimiter::hit($this->throttleKey());
+        $email = (string) $this->string('email');
+        $password = (string) $this->input('password');
+        $supabase = app(SupabaseAuthClient::class);
+
+        $this->authenticateWithSupabase($supabase, $email, $password);
+    }
+
+    private function authenticateWithSupabase(SupabaseAuthClient $supabase, string $email, string $password): void
+    {
+        $result = $supabase->signIn($email, $password);
+
+        if (! $this->routeIs('admin.login.store') && ! empty($result['email_not_confirmed'])) {
+            RateLimiter::clear($this->throttleKey());
+            $this->session()->put('pending_email', $email);
 
             throw ValidationException::withMessages([
-                'email' => trans('auth.failed'),
-            ]);
+                'email' => __('site.auth.err.verify_before_login'),
+            ])->redirectTo(route('verification.notice'));
         }
 
-        RateLimiter::clear($this->throttleKey());
+        if (! empty($result['ok']) && ! empty($result['id'])) {
+            $adminLogin = $this->routeIs('admin.login.store');
+            if ($adminLogin && (! SupabaseAuthClient::isAdminFromIdentity($result) || empty($result['access_token']))) {
+                RateLimiter::hit($this->throttleKey());
+                throw ValidationException::withMessages(['email' => __('admin.access_denied')]);
+            }
+
+            $user = app(RegistrationService::class)->loginFromSupabase([
+                'id' => $result['id'],
+                'email' => $result['email'] ?? $email,
+                'email_confirmed_at' => $result['email_confirmed_at'] ?? null,
+                'user_metadata' => $result['user_metadata'] ?? [],
+                'app_metadata' => $result['app_metadata'] ?? [],
+            ]);
+
+            Auth::guard($adminLogin ? 'admin' : 'web')->login($user, ! $adminLogin && $this->boolean('remember'));
+            $this->session()->put($adminLogin ? 'admin_supabase_access_token' : 'supabase_access_token', $result['access_token'] ?? '');
+            RateLimiter::clear($this->throttleKey());
+
+            return;
+        }
+
+        RateLimiter::hit($this->throttleKey());
+
+        throw ValidationException::withMessages([
+            'email' => __('site.auth.err.bad_credentials'),
+        ]);
     }
 
     /**

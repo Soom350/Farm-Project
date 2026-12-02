@@ -45,14 +45,12 @@ class CartController extends Controller
         }
 
         $errors = $this->cart->syncFromClient($items);
-        $totals = $this->cart->totals();
 
-        return response()->json([
-            'ok' => $errors === [],
-            'errors' => $errors,
-            'qty_total' => $totals['qty_total'],
-            'subtotal' => $totals['subtotal'],
-            'currency' => session('currency', 'USD'),
-        ]);
+        return response()->json($this->cart->clientState($errors));
+    }
+
+    public function state(): JsonResponse
+    {
+        return response()->json($this->cart->clientState());
     }
 }

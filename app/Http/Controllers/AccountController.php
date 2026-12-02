@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Services\CheckoutService;
+use App\Services\SupabaseAuthClient;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rules\Password;
@@ -21,7 +22,7 @@ class AccountController extends Controller
             'orders' => $orders,
             'stats' => [
                 'orders_count' => $user->orders()->count(),
-                'total_spent' => (float) $user->orders()->sum('total'),
+                'total_spent' => $user->orders()->selectRaw('currency, SUM(total) AS amount')->groupBy('currency')->pluck('amount', 'currency'),
                 'last_order' => $orders->first(),
             ],
             'pageSlug' => 'account',
@@ -44,23 +45,26 @@ class AccountController extends Controller
             'company_name' => ['nullable', 'string', 'max:255'],
         ]);
         $request->user()->update($data);
+        $request->user()->syncSupabaseAccount();
 
         return back()->with('info', __('admin.common.save'));
     }
 
-    public function updatePassword(Request $request): RedirectResponse
+    public function updatePassword(Request $request, SupabaseAuthClient $supabase): RedirectResponse
     {
         $request->validate([
-            'current_password' => ['required', 'current_password'],
+            'current_password' => ['required', 'string'],
             'password' => ['required', 'confirmed', Password::defaults()],
         ]);
 
-        $request->user()->update([
-            'password' => $request->input('password'),
-        ]);
+        $result = $supabase->signIn((string) $request->user()->email, (string) $request->input('current_password'));
+        if (empty($result['ok']) || empty($result['access_token']) || ! $supabase->updatePasswordWithAccessToken($result['access_token'], (string) $request->input('password'))) {
+            return back()->withErrors(['current_password' => trans('auth.password')]);
+        }
+        $request->session()->put('supabase_access_token', $result['access_token']);
         $request->session()->regenerate();
 
-        return back()->with('info', __('admin.common.save'));
+        return back()->with('info', __('site.auth.mail.password_changed_flash'));
     }
 
     public function addresses(Request $request, CheckoutService $checkout): View
@@ -88,6 +92,8 @@ class AccountController extends Controller
             'default_billing_region' => $request->input('billing_region') ?: null,
             'default_billing_postal_code' => $request->input('billing_postal_code'),
         ]);
+
+        $request->user()->syncSupabaseAccount();
 
         return back()->with('info', __('admin.common.save'));
     }
@@ -127,7 +133,7 @@ class AccountController extends Controller
 
     public function status(Request $request): View
     {
-        $orderRef = trim((string) $request->query('order', ''));
+        $orderRef = trim((string) $request->input('order', ''));
         $order = null;
         if ($orderRef !== '') {
             $order = Order::query()

@@ -16,7 +16,7 @@ class LegacyImportCommand extends Command
 {
     protected $signature = 'legacy:import {--path= : Path to legacy SQLite file}';
 
-    protected $description = 'Import users, products, orders and blog posts from legacy/data/app.sqlite';
+    protected $description = 'Import products and blog posts from legacy/data/app.sqlite';
 
     public function handle(): int
     {
@@ -32,10 +32,8 @@ class LegacyImportCommand extends Command
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         ]);
 
-        $this->importUsers($pdo);
         $this->importProducts($pdo);
         $this->importBlog($pdo);
-        $this->importOrders($pdo);
 
         $this->info('Import legacy termine.');
 
@@ -68,7 +66,6 @@ class LegacyImportCommand extends Command
                 'default_billing_region' => $row['default_billing_region'] ?? null,
                 'default_billing_postal_code' => $row['default_billing_postal_code'] ?? null,
                 'email_verified_at' => $row['email_verified_at'] ?: null,
-                'is_admin' => (int) ($row['is_admin'] ?? 0) === 1,
             ];
             if (! User::query()->where('email', $row['email'])->exists()) {
                 $payload['password'] = 'TemporaryImport!1';
@@ -78,6 +75,7 @@ class LegacyImportCommand extends Command
                 ['email' => $row['email']],
                 $payload
             );
+            $user->syncAdminFlag((int) ($row['is_admin'] ?? 0) === 1);
 
             if ($password !== '') {
                 DB::table('users')->where('id', $user->id)->update(['password' => $password]);
@@ -99,8 +97,8 @@ class LegacyImportCommand extends Command
                     'name' => $row['name'],
                     'short_description' => $row['short_description'] ?? null,
                     'description' => $row['description'] ?? null,
-                    'price' => $row['price'],
-                    'currency' => $row['currency'] ?? 'USD',
+                    'price' => strtoupper($row['currency'] ?? 'USD') === 'USD' ? round($row['price'] * 602.13) : $row['price'],
+                    'currency' => strtoupper($row['currency'] ?? 'USD') === 'USD' ? 'XOF' : $row['currency'],
                     'unit' => $row['unit'] ?? null,
                     'availability' => $row['availability'] ?? 'in_stock',
                     'stock_qty' => $row['stock_qty'] ?? 0,

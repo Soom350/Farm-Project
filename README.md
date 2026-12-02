@@ -28,10 +28,17 @@ Si `php artisan serve` affiche « could not find driver » pour SQLite, les exte
 php -d extension=pdo_sqlite -d extension=sqlite3 -S 127.0.0.1:8000 -t public
 ```
 
-## Compte admin (seeder)
+## Authentification Supabase
 
-- E-mail : `admin.timbuktufarming@gmail.com`
-- Mot de passe (si le compte n’existe pas encore) : `AdminFarm!2026`
+Supabase Auth est l’unique source d’identité : Laravel ne stocke aucun mot de passe ni jeton de réinitialisation.
+
+Configurez dans Supabase avant de rendre le site accessible :
+
+- le SMTP transactionnel ;
+- `APP_URL/auth/supabase/callback` dans les Redirect URLs ;
+- l’URL de production dans Site URL.
+
+Les liens de confirmation et de récupération retournent à cette URL, qui valide le jeton Supabase puis ouvre la session Laravel. Un compte devient administrateur après sa première connexion Supabase en positionnant `is_admin` à `true` dans la table locale `users`.
 
 ## Import des données legacy
 
@@ -51,4 +58,17 @@ Renseigner dans `.env` :
 - `STRIPE_PUBLISHABLE_KEY`
 - `STRIPE_WEBHOOK_SECRET`
 
-Webhook local : `POST /stripe/webhook` (CSRF désactivé sur cette route). En local, le mailer est `log` (lien de vérification dans `storage/logs/laravel.log`).
+Webhook local : `POST /stripe/webhook` (CSRF désactivé sur cette route).
+
+## Mail (SMTP Supabase)
+
+Renseigner dans `.env` un mot de passe d’application Gmail (pas le mot de passe du compte) :
+
+- `MAIL_MAILER=smtp`
+- `MAIL_HOST=smtp.gmail.com`
+- `MAIL_PORT=587`
+- `MAIL_USERNAME`
+- `MAIL_PASSWORD`
+- `MAIL_FROM_ADDRESS` (la même adresse Gmail)
+
+Configurez ces paramètres dans Supabase Authentication > SMTP. Les e-mails de vérification et de réinitialisation sont envoyés par Supabase.

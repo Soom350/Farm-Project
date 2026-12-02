@@ -8,15 +8,15 @@
         <p class="services__lead">{{ __('site.auth.login.lead') }}</p>
     </header>
     <article class="service-card auth-panel"><div class="service-card__body">
-        @include('partials.alerts')
-        <form method="post" action="{{ route('login') }}" class="form">
+        @include('partials.alerts', ['inlineErrors' => true])
+        <form method="post" action="{{ route('login', absolute: false) }}" class="form" novalidate>
             @csrf
-            <div class="field"><label for="email">{{ __('site.auth.email') }}</label><input class="form-control" id="email" name="email" type="email" value="{{ old('email', $email ?? '') }}" required></div>
-            <div class="field"><label for="password">{{ __('site.auth.password') }}</label><input class="form-control" id="password" name="password" type="password" required></div>
+            <x-auth-field name="email" :label="__('site.auth.email')" type="email" required />
+            <x-auth-field name="password" :label="__('site.auth.password')" type="password" required />
             <div class="actions">
                 <button class="btn btn--primary" type="submit">{{ __('site.auth.login.submit') }}</button>
-                <a class="btn btn--secondary" href="{{ route('register') }}">{{ __('site.auth.login.signup') }}</a>
-                <a class="btn btn--secondary" href="{{ route('password.request') }}">{{ __('site.auth.login.forgot') }}</a>
+                <a class="btn btn--secondary" href="{{ route('register', absolute: false) }}">{{ __('site.auth.login.signup') }}</a>
+                <a class="btn btn--secondary" href="{{ route('password.request', absolute: false) }}">{{ __('site.auth.login.forgot') }}</a>
             </div>
         </form>
     </div></article>

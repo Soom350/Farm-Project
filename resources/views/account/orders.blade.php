@@ -27,7 +27,7 @@
             <tbody>
                 @forelse($orders as $order)
                     <tr>
-                        <td><a href="{{ route('account.order', $order->order_ref) }}">{{ $order->order_ref }}</a></td>
+                        <td><a href="{{ route('account.order', order_url_token($order->order_ref)) }}">{{ $order->order_ref }}</a></td>
                         <td><span class="status-pill">{{ order_status_label($order->status) }}</span></td>
                         <td>{{ money((float)$order->total, $order->currency) }}</td>
                     </tr>

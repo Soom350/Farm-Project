@@ -6,8 +6,8 @@
     <div class="grid grid--2">
         <div class="field"><label>SKU</label><input class="form-control" name="sku" value="{{ old('sku', $product->sku) }}" required></div>
         <div class="field"><label>{{ __('admin.common.title') }}</label><input class="form-control" name="name" value="{{ old('name', $product->name) }}" required></div>
-        <div class="field"><label>{{ __('site.products.price') }}</label><input class="form-control" name="price" type="number" step="0.01" value="{{ old('price', $product->price) }}" required></div>
-        <div class="field"><label>Currency</label><input class="form-control" name="currency" value="{{ old('currency', $product->currency ?: 'USD') }}"></div>
+        <div class="field"><label>{{ __('site.products.price') }}</label><input class="form-control" name="price" type="number" step="1" value="{{ old('price', $product->price) }}" required></div>
+        <div class="field"><label>Currency</label><input class="form-control" name="currency" value="XOF" readonly></div>
         <div class="field"><label>Unit</label><input class="form-control" name="unit" value="{{ old('unit', $product->unit) }}"></div>
         <div class="field"><label>Stock</label><input class="form-control" name="stock_qty" type="number" value="{{ old('stock_qty', $product->stock_qty ?? 0) }}"></div>
         <div class="field">

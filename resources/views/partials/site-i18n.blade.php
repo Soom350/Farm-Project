@@ -22,5 +22,7 @@
 <script>
 window.SITE_I18N = {!! json_encode($siteI18n, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!};
 window.CART_SYNC_URL = @json(url('/cart/sync'));
+window.CART_STATE_URL = @json(url('/cart/state'));
 window.CHECKOUT_URL = @json(route('checkout'));
+window.CART_STATE = @json(app(\App\Services\CartService::class)->clientState());
 </script>

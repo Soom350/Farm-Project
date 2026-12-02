@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Services\DocumentService;
+use App\Services\OrderFulfillmentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -13,6 +14,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class OrderController extends Controller
 {
+    public function __construct(private OrderFulfillmentService $fulfillment) {}
+
     public function index(Request $request): View
     {
         $status = (string) $request->query('status', '');
@@ -59,9 +62,9 @@ class OrderController extends Controller
     {
         $order = Order::query()->where('order_ref', $orderRef)->firstOrFail();
         $status = (string) $request->input('status');
-        $allowed = ['processing', 'pending_payment', 'paid', 'shipped', 'delivered', 'cancelled'];
+        $allowed = Order::STATUSES;
         if (in_array($status, $allowed, true)) {
-            $order->update(['status' => $status]);
+            $this->fulfillment->applyAdminStatus($order, $status);
         }
 
         return back()->with('info', __('admin.common.save'));
@@ -79,13 +82,10 @@ class OrderController extends Controller
     public function downloadDocument(Request $request, string $orderRef, string $type, DocumentService $documents): StreamedResponse
     {
         $order = Order::query()->where('order_ref', $orderRef)->with('documents')->firstOrFail();
-        abort_unless($request->user()?->isAdmin() || $order->user_id === $request->user()?->id, 403);
+        abort_unless($request->routeIs('admin.documents.download') || $order->user_id === $request->user()?->id, 403);
         abort_unless(isset($documents->types()[$type]), 404);
 
-        $doc = $order->documents->firstWhere('document_type', $type);
-        if (! $doc) {
-            $doc = $documents->generate($order, $type);
-        }
+        $doc = $documents->forDownload($order, $type);
 
         abort_unless(Storage::disk('local')->exists($doc->file_path), 404);
 

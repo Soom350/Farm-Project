@@ -4,7 +4,7 @@
     <input class="form-control" name="q" value="{{ $q }}">
     <select class="form-control" name="status">
         <option value="">{{ __('admin.status.all') }}</option>
-        @foreach(['processing','pending_payment','paid','shipped','delivered','cancelled'] as $st)
+        @foreach(\App\Models\Order::STATUSES as $st)
             <option value="{{ $st }}" @selected($status===$st)>{{ order_status_label($st) }}</option>
         @endforeach
     </select>
@@ -16,7 +16,7 @@
     <tbody>
         @foreach($orders as $order)
             <tr>
-                <td><a href="{{ route('admin.orders.show', $order->order_ref) }}">{{ $order->order_ref }}</a></td>
+                <td><a href="{{ route('admin.orders.show', order_url_token($order->order_ref)) }}">{{ $order->order_ref }}</a></td>
                 <td>{{ $order->user?->full_name }}</td>
                 <td>{{ order_status_label($order->status) }}</td>
                 <td>{{ money((float)$order->total, $order->currency) }}</td>

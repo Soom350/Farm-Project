@@ -17,20 +17,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="{{ $pageDescription }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="icon" href="{{ asset('assets/logo/favicon.svg') }}" type="image/svg+xml">
-    <link rel="stylesheet" href="{{ asset('styles/globals.css') }}">
-    <link rel="stylesheet" href="{{ asset('style/index.css') }}">
-    <link rel="stylesheet" href="{{ asset('style/pages.css') }}">
-    <link rel="stylesheet" href="{{ asset('styles/components.css') }}">
-    <link rel="stylesheet" href="{{ asset('styles/responsive.css') }}">
-    <link rel="stylesheet" href="{{ asset('styles/refresh.css') }}">
-    <link rel="stylesheet" href="{{ asset('styles/polish.css') }}?v=5">
+    <link rel="icon" href="{{ site_asset('assets/logo/favicon.svg') }}" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ site_asset('styles/globals.css') }}">
+    <link rel="stylesheet" href="{{ site_asset('style/index.css') }}?v=3">
+    <link rel="stylesheet" href="{{ site_asset('style/pages.css') }}">
+    <link rel="stylesheet" href="{{ site_asset('styles/components.css') }}">
+    <link rel="stylesheet" href="{{ site_asset('styles/responsive.css') }}?v=2">
+    <link rel="stylesheet" href="{{ site_asset('styles/refresh.css') }}">
+    <link rel="stylesheet" href="{{ site_asset('styles/polish.css') }}?v=11">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"></noscript>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
     <title>{{ $pageTitle }}</title>
+    @include('partials.password-controls')
 </head>
 <body id="page-{{ $pageSlug }}" class="page page--{{ $pageSlug }}">
 <a class="skip-link" href="#main">{{ __('nav.skip') }}</a>
@@ -56,9 +57,6 @@
                     <li class="nav-item nav-item--cart"><button class="nav-link nav-link--button" type="button" data-cart-open aria-label="{{ __('nav.cart_open') }}" @if($navCart) aria-current="page" @endif><i class="fas fa-cart-shopping nav-link__icon" aria-hidden="true"></i><span class="nav-link__text">{{ __('nav.cart') }}</span><span class="cart-count" data-cart-count aria-hidden="true">0</span></button></li>
                     @if($u)
                         <li class="nav-item nav-item--account"><a class="{{ $navLink($navAccount) }}" href="{{ route('account') }}" @if($navAccount) aria-current="page" @endif><i class="fas fa-user nav-link__icon" aria-hidden="true"></i><span class="nav-link__text">{{ __('nav.account') }}</span></a></li>
-                        @if($u->isAdmin())
-                            <li class="nav-item"><a class="nav-link" href="{{ route('admin.dashboard') }}"><i class="fas fa-gauge nav-link__icon" aria-hidden="true"></i><span class="nav-link__text">{{ __('admin.eyebrow') }}</span></a></li>
-                        @endif
                         <li class="nav-item nav-item--logout">
                             <form method="post" action="{{ route('logout') }}" class="form-inline">
                                 @csrf
@@ -66,8 +64,8 @@
                             </form>
                         </li>
                     @else
-                        <li class="nav-item nav-item--login"><a class="{{ $navLink($navLogin) }}" href="{{ route('login', ['next' => request()->getRequestUri()]) }}" @if($navLogin) aria-current="page" @endif><i class="fas fa-right-to-bracket nav-link__icon" aria-hidden="true"></i><span class="nav-link__text">{{ __('nav.login') }}</span></a></li>
-                        <li class="nav-item nav-item--signup"><a class="{{ $navLink($navSignup) }}" href="{{ route('register', ['next' => request()->getRequestUri()]) }}" @if($navSignup) aria-current="page" @endif><i class="fas fa-user-plus nav-link__icon" aria-hidden="true"></i><span class="nav-link__text">{{ __('nav.signup') }}</span></a></li>
+                        <li class="nav-item nav-item--login"><a class="{{ $navLink($navLogin) }}" href="{{ route('login', ['next' => request()->getRequestUri()], false) }}" @if($navLogin) aria-current="page" @endif><i class="fas fa-right-to-bracket nav-link__icon" aria-hidden="true"></i><span class="nav-link__text">{{ __('nav.login') }}</span></a></li>
+                        <li class="nav-item nav-item--signup"><a class="{{ $navLink($navSignup) }}" href="{{ route('register', ['next' => request()->getRequestUri()], false) }}" @if($navSignup) aria-current="page" @endif><i class="fas fa-user-plus nav-link__icon" aria-hidden="true"></i><span class="nav-link__text">{{ __('nav.signup') }}</span></a></li>
                     @endif
                 </ul>
                 @include('partials.lang-switcher')
@@ -83,6 +81,6 @@
 @include('partials.cart-drawer')
 @include('partials.footer')
 @include('partials.site-i18n')
-<script src="{{ asset('script.js') }}" defer></script>
+    <script src="{{ site_asset('script.js') }}?v=4" defer></script>
 </body>
 </html>

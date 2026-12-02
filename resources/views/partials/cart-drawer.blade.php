@@ -3,7 +3,7 @@
         <button class="icon-btn modal__close" id="product-modal-close" type="button" data-modal-close aria-label="{{ __('site.modal.close') }}">
             <span aria-hidden="true">×</span>
         </button>
-        <img class="dialog-brand" id="product-modal-brand" src="{{ asset('assets/logo/logo-icon.svg') }}" alt="" aria-hidden="true" width="40" height="40" loading="lazy">
+        <img class="dialog-brand" id="product-modal-brand" src="{{ site_asset('assets/logo/logo-icon.svg') }}" alt="" aria-hidden="true" width="40" height="40" loading="lazy">
         <div class="modal__content">
             <img class="modal__image" id="product-modal-image" src="" alt="" width="1200" height="800">
             <div class="modal__info">
@@ -30,7 +30,7 @@
 <div class="ui-backdrop" data-backdrop hidden></div>
 <aside class="cart-drawer" id="cart" role="dialog" aria-modal="true" aria-labelledby="cart-title" hidden>
     <div class="cart-drawer__header">
-        <img src="{{ asset('assets/logo/logo-icon.svg') }}" alt="" aria-hidden="true" width="32" height="32" loading="lazy">
+        <img src="{{ site_asset('assets/logo/logo-icon.svg') }}" alt="" aria-hidden="true" width="32" height="32" loading="lazy">
         <h2 class="cart-drawer__title" id="cart-title">{{ __('site.cart.title') }}</h2>
         <button class="icon-btn" type="button" data-cart-close aria-label="{{ __('site.cart.close') }}"><span aria-hidden="true">×</span></button>
     </div>
@@ -39,7 +39,7 @@
         <ul class="cart-items" data-cart-items aria-label="{{ __('site.cart.items_label') }}"></ul>
     </div>
     <div class="cart-drawer__footer">
-        <div class="cart-total"><span>{{ __('site.common.total') }}</span><strong data-cart-total>$0.00</strong></div>
+        <div class="cart-total"><span>{{ __('site.common.total') }}</span><strong data-cart-total>{{ money(0) }}</strong></div>
         <a class="btn btn--primary" href="{{ route('cart') }}">{{ __('site.cart.view') }}</a>
         <button class="btn btn--secondary" type="button" data-checkout>{{ __('site.cart.checkout') }}</button>
     </div>

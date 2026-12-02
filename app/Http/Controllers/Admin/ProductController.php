@@ -47,7 +47,7 @@ class ProductController extends Controller
     public function create(CatalogService $catalog, MediaService $media): View
     {
         return view('admin.products.edit', [
-            'product' => new Product(['status' => 'active', 'availability' => 'in_stock', 'currency' => 'USD', 'shipping_eligible' => true]),
+            'product' => new Product(['status' => 'active', 'availability' => 'in_stock', 'currency' => 'XOF', 'shipping_eligible' => true]),
             'categories' => $catalog->categories(),
             'images' => $media->listImages(),
             'adminPageTitle' => __('admin.products.new'),
@@ -102,8 +102,8 @@ class ProductController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'short_description' => ['nullable', 'string'],
             'description' => ['nullable', 'string'],
-            'price' => ['required', 'numeric', 'min:0'],
-            'currency' => ['required', 'string', 'max:8'],
+            'price' => ['required', 'integer', 'min:0'],
+            'currency' => ['required', 'in:XOF'],
             'unit' => ['nullable', 'string', 'max:32'],
             'availability' => ['required', 'in:in_stock,out_of_stock,backorder,preorder,discontinued'],
             'stock_qty' => ['required', 'integer', 'min:0'],

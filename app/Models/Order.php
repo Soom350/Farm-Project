@@ -30,6 +30,22 @@ class Order extends Model
         'payment_card_last4',
         'stripe_checkout_session_id',
         'stripe_payment_intent_id',
+        'stock_decremented_at',
+        'placed_mail_sent_at',
+        'paid_mail_sent_at',
+        'shipped_mail_sent_at',
+        'failed_mail_sent_at',
+    ];
+
+    public const STATUSES = [
+        'processing',
+        'pending_payment',
+        'paid',
+        'shipped',
+        'delivered',
+        'cancelled',
+        'payment_failed',
+        'refunded',
     ];
 
     protected function casts(): array
@@ -40,6 +56,11 @@ class Order extends Model
             'taxes' => 'float',
             'tax_rate' => 'float',
             'total' => 'float',
+            'stock_decremented_at' => 'datetime',
+            'placed_mail_sent_at' => 'datetime',
+            'paid_mail_sent_at' => 'datetime',
+            'shipped_mail_sent_at' => 'datetime',
+            'failed_mail_sent_at' => 'datetime',
         ];
     }
 

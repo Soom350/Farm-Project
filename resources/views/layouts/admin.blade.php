@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="icon" href="{{ asset('assets/logo/favicon.svg') }}" type="image/svg+xml">
-    <link rel="stylesheet" href="{{ asset('styles/globals.css') }}">
-    <link rel="stylesheet" href="{{ asset('style/index.css') }}">
-    <link rel="stylesheet" href="{{ asset('style/pages.css') }}">
-    <link rel="stylesheet" href="{{ asset('styles/components.css') }}">
-    <link rel="stylesheet" href="{{ asset('styles/responsive.css') }}">
-    <link rel="stylesheet" href="{{ asset('styles/refresh.css') }}">
-    <link rel="stylesheet" href="{{ asset('styles/polish.css') }}?v=5">
+    <link rel="icon" href="{{ site_asset('assets/logo/favicon.svg') }}" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ site_asset('styles/globals.css') }}">
+    <link rel="stylesheet" href="{{ site_asset('style/index.css') }}">
+    <link rel="stylesheet" href="{{ site_asset('style/pages.css') }}">
+    <link rel="stylesheet" href="{{ site_asset('styles/components.css') }}">
+    <link rel="stylesheet" href="{{ site_asset('styles/responsive.css') }}">
+    <link rel="stylesheet" href="{{ site_asset('styles/refresh.css') }}">
+    <link rel="stylesheet" href="{{ site_asset('styles/polish.css') }}?v=11">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <title>{{ $adminPageTitle ?? __('admin.dashboard.title') }} | Admin</title>
 </head>
@@ -21,7 +21,7 @@
     <aside class="admin-sidebar" aria-label="{{ __('admin.sidebar') }}">
         <div class="admin-sidebar__brand">
             <a class="admin-sidebar__brand-link" href="{{ route('admin.dashboard') }}">
-                <img src="{{ asset('assets/logo/logo-icon.svg') }}" alt="" width="32" height="32">
+                <img src="{{ site_asset('assets/logo/logo-icon.svg') }}" alt="" width="32" height="32">
                 <span>Admin TF</span>
             </a>
         </div>
@@ -42,6 +42,10 @@
             </ul>
         </nav>
         <div class="admin-sidebar__footer">
+            <form method="post" action="{{ route('admin.logout') }}">
+                @csrf
+                <button class="btn btn--secondary btn--sm">{{ __('nav.logout') }}</button>
+            </form>
             <p class="admin-sidebar__user">{{ auth()->user()?->full_name }}</p>
             <p class="admin-sidebar__email">{{ auth()->user()?->email }}</p>
             <a class="btn btn--secondary btn--sm" href="{{ route('home') }}">{{ __('admin.back_to_site') }}</a>

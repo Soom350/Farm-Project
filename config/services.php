@@ -41,4 +41,12 @@ return [
         'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
     ],
 
+    'supabase' => [
+        'url' => env('SUPABASE_URL'),
+        'anon_key' => env('SUPABASE_ANON_KEY'),
+        'service_role_key' => env('SUPABASE_SERVICE_ROLE_KEY'),
+        'redirect_url' => env('SUPABASE_REDIRECT_URL'),
+        'ca_bundle' => env('SUPABASE_CA_BUNDLE', storage_path('certs/cacert.pem')),
+    ],
+
 ];

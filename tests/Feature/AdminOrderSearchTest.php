@@ -13,7 +13,7 @@ class AdminOrderSearchTest extends TestCase
 
     public function test_status_filter_is_kept_when_searching_by_customer(): void
     {
-        $admin = User::factory()->admin()->create();
+        $this->actingAsSupabaseAdmin();
         $alice = User::factory()->create([
             'email' => 'alice@example.com',
             'full_name' => 'Alice Farmer',
@@ -27,7 +27,7 @@ class AdminOrderSearchTest extends TestCase
         $shippedAlice = $this->makeOrder($alice, 'shipped', 'TF-ALICE-SHIP');
         $this->makeOrder($bob, 'shipped', 'TF-BOB-SHIP');
 
-        $response = $this->actingAs($admin)->get('/admin/orders?status=shipped&q=alice');
+        $response = $this->get('/Dashboard_d_administrateur/orders?status=shipped&q=alice');
 
         $response->assertOk();
         $orders = $response->viewData('orders');

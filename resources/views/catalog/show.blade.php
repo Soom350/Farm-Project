@@ -10,7 +10,7 @@
     <div class="product-detail">
         @if($product->image)
             <div class="product-detail__media">
-                <img class="product-detail__image" src="{{ asset($product->image) }}" alt="{{ $product->name }}" width="800" height="600">
+                <img class="product-detail__image" src="{{ site_asset($product->image) }}" alt="{{ $product->name }}" width="800" height="600">
             </div>
         @endif
         <div class="product-detail__info">

@@ -12,6 +12,36 @@ class CheckoutCartClearTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_checkout_page_shows_visible_acceptance_checkboxes(): void
+    {
+        $user = User::factory()->create();
+        $product = Product::query()->create([
+            'product_id' => 'p-checkboxes',
+            'sku' => 'TF-CHECKBOX',
+            'name' => 'Okra checkbox',
+            'price' => 6.5,
+            'currency' => 'USD',
+            'unit' => 'kg',
+            'availability' => 'in_stock',
+            'stock_qty' => 10,
+            'category_slugs' => ['fresh-produce'],
+            'tags' => [],
+            'shipping_eligible' => true,
+            'weight_kg' => 1.0,
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($user)
+            ->withSession(['cart' => [$product->sku => 1]])
+            ->get('/checkout')
+            ->assertOk()
+            ->assertSee('checkout-checkbox', false)
+            ->assertSee('name="accept_terms"', false)
+            ->assertSee('name="accept_privacy"', false)
+            ->assertSee(__('site.checkout.accept_terms'), false)
+            ->assertSee(__('site.checkout.accept_privacy'), false);
+    }
+
     public function test_bank_transfer_order_clears_the_cart(): void
     {
         $user = User::factory()->create();
@@ -41,6 +71,8 @@ class CheckoutCartClearTest extends TestCase
         $this->assertSame('pending_payment', $order->status);
         $this->assertSame('bank_transfer', $order->payment_method);
         $this->assertSame([], session('cart', []));
+        $this->assertSame(8, $product->fresh()->stock_qty);
+        $this->assertNotNull($order->stock_decremented_at);
     }
 
     private function checkoutPayload(User $user): array
